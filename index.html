@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game Corner</title>
+<meta name="claude:search" content="Game Corner is a small arcade website for playing quick browser games. The homepage shows an illustrated blue and yellow arcade cabinet with a joystick and buttons, a shelf of games to pick from, and a list of the visitor's best scores. Each game opens in its own play screen with a score, restart and full screen. Also known as a mini games site, web arcade or game hub.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#home">Game Corner</a>
+  <nav aria-label="Main">
+    <a href="#games">Games</a>
+    <a href="#scores">Best scores</a>
+  </nav>
+</header>
+
+<main id="view-home">
+  <section id="home" class="hero">
+    <div class="intro">
+      <h1>Pick a game and start playing</h1>
+      <div>
+        <p>Quick games that run right in your browser. Nothing to download and no account to make.</p>
+        <a class="button" href="#games">See the games</a>
+      </div>
+    </div>
+
+    <!-- Arcade control panel. The stick leans toward the pointer and the buttons press. -->
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 1200 420">
+        <defs>
+          <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--panel-far)"/><stop offset="1" stop-color="var(--panel-near)"/>
+          </linearGradient>
+          <radialGradient id="ball" cx=".35" cy=".3" r=".8">
+            <stop offset="0" stop-color="#ff7a5c"/><stop offset=".55" stop-color="#f23a2e"/><stop offset="1" stop-color="#b3182a"/>
+          </radialGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#f3f6ff"/><stop offset=".45" stop-color="#b4bfdd"/><stop offset="1" stop-color="#66739c"/>
+          </linearGradient>
+          <g id="base">
+            <ellipse cx="13" cy="13" rx="50" ry="28" fill="#101a3d" opacity=".22"/>
+            <ellipse rx="50" ry="28" fill="#101a3d"/>
+          </g>
+          <g id="cap">
+            <path d="M-41-14V-2A41 22 0 0 0 41-2V-14Z" fill="currentColor"/>
+            <path d="M-41-14V-2A41 22 0 0 0 41-2V-14Z" fill="#101a3d" opacity=".32"/>
+            <ellipse cy="-14" rx="41" ry="22" fill="currentColor"/>
+            <ellipse cy="-13" rx="29" ry="14" fill="#101a3d" opacity=".1"/>
+            <path d="M-31-20A34 17 0 0 1-4-32" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+          </g>
+        </defs>
+
+        <rect x="-2000" y="176" width="5200" height="14" fill="#101a3d" opacity=".35"/>
+        <rect x="-2000" y="188" width="5200" height="186" fill="url(#top)"/>
+        <path d="M-2000 262H60C230 262 250 188 400 188H520C360 188 330 332 130 332H-2000Z" fill="#ffd23d"/>
+        <path d="M-2000 340H140C350 340 380 188 540 188H590C430 188 400 362 170 362H-2000Z" fill="#f23a2e"/>
+        <path d="M3200 230H1130C1010 230 1010 374 880 374H1010C1110 374 1090 300 1200 300H3200Z" fill="#2456e6"/>
+
+        <g class="b" color="#ffffff" transform="translate(150 240) scale(.55)"><use href="#base"/><use class="cap" href="#cap"/></g>
+        <g class="b" color="#ffffff" transform="translate(236 240) scale(.55)"><use href="#base"/><use class="cap" href="#cap"/></g>
+
+        <g class="b" color="#f23a2e" transform="translate(630 250)"><use href="#base"/><use class="cap" href="#cap"/></g>
+        <g class="b" color="#ffd23d" transform="translate(752 238)"><use href="#base"/><use class="cap" href="#cap"/></g>
+        <g class="b" color="#3f7bff" transform="translate(874 246)"><use href="#base"/><use class="cap" href="#cap"/></g>
+        <g class="b" color="#f23a2e" transform="translate(608 334)"><use href="#base"/><use class="cap" href="#cap"/></g>
+        <g class="b" color="#ffd23d" transform="translate(734 322)"><use href="#base"/><use class="cap" href="#cap"/></g>
+        <g class="b" color="#3f7bff" transform="translate(860 330)"><use href="#base"/><use class="cap" href="#cap"/></g>
+
+        <ellipse cx="424" cy="306" rx="86" ry="42" fill="#101a3d" opacity=".22"/>
+        <ellipse cx="404" cy="292" rx="84" ry="42" fill="#101a3d"/>
+        <ellipse cx="404" cy="287" rx="70" ry="33" fill="#2a3767"/>
+        <g id="stick">
+          <path d="M392 118H416L420 286A16 8 0 0 1 388 286Z" fill="url(#steel)"/>
+          <ellipse cx="404" cy="284" rx="30" ry="13" fill="#101a3d"/>
+          <circle cx="404" cy="80" r="60" fill="url(#ball)"/>
+          <path d="M366 62A44 44 0 0 1 396 37" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+        </g>
+
+        <rect x="-2000" y="372" width="5200" height="20" fill="#f23a2e"/>
+        <rect x="-2000" y="372" width="5200" height="6" fill="#ff8a70"/>
+        <rect x="-2000" y="392" width="5200" height="40" fill="var(--cabinet)"/>
+        <rect x="-2000" y="392" width="5200" height="10" fill="#101a3d" opacity=".2"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="games" class="shelf">
+    <h2>Games</h2>
+    <div id="game-list" class="grid" hidden></div>
+
+    <!-- Shown until js/games.js has its first entry. -->
+    <div id="no-games" class="door">
+      <svg viewBox="0 0 220 200" aria-hidden="true">
+        <rect x="14" y="10" width="192" height="180" rx="14" fill="#0a1029"/>
+        <rect x="10" y="6" width="192" height="180" rx="14" fill="#3a4776"/>
+        <rect x="16" y="12" width="180" height="168" rx="10" fill="#2a3560"/>
+        <rect x="44" y="34" width="124" height="96" rx="10" fill="#a3142a"/>
+        <rect x="44" y="30" width="124" height="94" rx="10" fill="#f23a2e"/>
+        <path d="M54 30H104L68 124H54A10 10 0 0 1 44 114V40A10 10 0 0 1 54 30Z" fill="#ff7a5c" opacity=".55"/>
+        <rect x="100" y="46" width="12" height="62" rx="6" fill="#101a3d"/>
+        <rect x="66" y="146" width="80" height="22" rx="6" fill="#101a3d"/>
+        <circle cx="28" cy="24" r="4" fill="#8f9cc9"/><circle cx="184" cy="24" r="4" fill="#8f9cc9"/>
+        <circle cx="28" cy="168" r="4" fill="#8f9cc9"/><circle cx="184" cy="168" r="4" fill="#8f9cc9"/>
+      </svg>
+      <div>
+        <h3>No games in the machine yet</h3>
+        <p>The first one will show up right here as soon as it's ready to play.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="scores" class="scores">
+    <div>
+      <h2>Your best scores</h2>
+      <p>Scores are saved in this browser, so they'll be waiting when you come back.</p>
+      <button id="clear-scores" class="button plain" type="button" hidden>Clear scores</button>
+    </div>
+    <div>
+      <ol id="score-list" hidden></ol>
+      <p id="no-scores" class="blank">Nothing here yet. Finish a game and your best score will be listed.</p>
+    </div>
+  </section>
+</main>
+
+<main id="view-play" hidden>
+  <div class="bar">
+    <a class="button plain" href="#games">Back to games</a>
+    <h1 id="play-title" tabindex="-1"></h1>
+    <p id="play-score" aria-live="off" hidden>Score <b id="score-now">0</b></p>
+    <p id="play-best" hidden>Best <b id="score-best">0</b></p>
+    <button id="restart" class="button plain" type="button">Restart</button>
+    <button id="fullscreen" class="button plain" type="button">Full screen</button>
+  </div>
+  <div id="cabinet">
+    <div id="stage"></div>
+    <div id="notice" role="status" hidden>
+      <h2 id="notice-title"></h2>
+      <p id="notice-text"></p>
+      <button id="again" class="button" type="button">Play again</button>
+    </div>
+  </div>
+  <p id="play-help"></p>
+</main>
+
+<footer>
+  <b>Game Corner</b>
+  <a href="#home">Back to top</a>
+</footer>
+
+<script src="js/games.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
