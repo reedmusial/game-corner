@@ -18,23 +18,23 @@
   /* ---------- Homepage ---------- */
 
   function renderHome() {
+    $("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
     $("no-games").hidden = games.length > 0;
-    $("game-list").hidden = games.length === 0;
     $("game-list").innerHTML = games.map(g => `
-      <a class="card" href="#play-${esc(g.id)}">
+      <a class="card" ${g.url ? `href="${esc(g.url)}" target="_blank" rel="noopener"` : `href="#play-${esc(g.id)}"`}>
         <span class="cover" style="--c:${esc(g.color || "#2456e6")}">
           ${g.cover ? `<img src="${esc(g.cover)}" alt="">` : esc(g.title[0])}
         </span>
         <span class="info">
           <h3>${esc(g.title)}</h3>
           <span>${esc(g.blurb || "")}</span>
+          ${g.url ? `<small>Opens ${esc(new URL(g.url).hostname)} in a new tab</small>` : ""}
           ${g.id in best ? `<small>Your best: ${best[g.id].toLocaleString()}</small>` : ""}
         </span>
       </a>`).join("");
 
     const scored = games.filter(g => g.id in best);
-    $("score-list").hidden = $("clear-scores").hidden = scored.length === 0;
-    $("no-scores").hidden = scored.length > 0;
+    $("scores").hidden = scored.length === 0;
     $("score-list").innerHTML = scored.map(g =>
       `<li><span>${esc(g.title)}</span><b>${best[g.id].toLocaleString()}</b></li>`).join("");
     $("clear-scores").textContent = "Clear scores";
@@ -130,7 +130,7 @@
   }
 
   async function openGame(id) {
-    const info = games.find(g => g.id === id);
+    const info = games.find(g => g.id === id && !g.url);   // linked games have no play screen here
     current = id;
     $("notice").hidden = true;
     $("play-score").hidden = true;

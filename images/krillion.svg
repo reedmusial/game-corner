@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffd23d" stop-opacity=".6"/><stop offset="1" stop-color="#ffd23d" stop-opacity="0"/></radialGradient>
+    <g id="fish"><path d="M-13 0L-27-10V10Z"/><ellipse rx="18" ry="11"/><circle cx="9" cy="-3" r="2.4" fill="#12264f"/></g>
+  </defs>
+  <rect width="480" height="270" fill="#d3eef8"/>
+  <path d="M0 48Q40 36 80 48T160 48T240 48T320 48T400 48T480 48V270H0Z" fill="#5cbbe0"/>
+  <path d="M0 112Q60 98 120 112T240 112T360 112T480 112V270H0Z" fill="#2f8ac2"/>
+  <path d="M0 168Q60 182 120 168T240 168T360 168T480 168V270H0Z" fill="#1d5a96"/>
+  <path d="M0 218Q60 206 120 218T240 218T360 218T480 218V270H0Z" fill="#12305f"/>
+  <g fill="#fff">
+    <use href="#fish" transform="translate(96 82) scale(.8)"/>
+    <use href="#fish" transform="translate(150 74) scale(.8)"/>
+    <use href="#fish" transform="translate(142 98) scale(.8)"/>
+    <use href="#fish" transform="translate(202 86) scale(.8)"/>
+    <use href="#fish" transform="translate(268 140) scale(.8)" opacity=".75"/>
+  </g>
+  <circle cx="372" cy="214" r="62" fill="url(#glow)"/>
+  <use href="#fish" transform="translate(374 214) scale(1.35)" fill="#ffd23d"/>
+  <g fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"><circle cx="412" cy="182" r="5"/><circle cx="422" cy="160" r="3.5"/><circle cx="414" cy="142" r="2.5"/></g>
+</svg>
