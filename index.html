@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <!-- Arcade control panel. The stick leans toward the pointer and the buttons press. -->
+    <!-- Arcade control panel. The stick can be dragged around and the buttons press. -->
     <div class="art" aria-hidden="true">
       <svg viewBox="0 0 1200 420">
         <defs>
@@ -76,10 +76,12 @@
         <ellipse cx="404" cy="292" rx="84" ry="42" fill="#101a3d"/>
         <ellipse cx="404" cy="287" rx="70" ry="33" fill="#2a3767"/>
         <g id="stick">
-          <path d="M392 118H416L420 286A16 8 0 0 1 388 286Z" fill="url(#steel)"/>
+          <path id="shaft" d="M392 80H416L420 286A16 8 0 0 1 388 286Z" fill="url(#steel)"/>
           <ellipse cx="404" cy="284" rx="30" ry="13" fill="#101a3d"/>
-          <circle cx="404" cy="80" r="60" fill="url(#ball)"/>
-          <path d="M366 62A44 44 0 0 1 396 37" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+          <g id="knob">
+            <circle cx="404" cy="80" r="60" fill="url(#ball)"/>
+            <path d="M366 62A44 44 0 0 1 396 37" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+          </g>
         </g>
 
         <rect x="-2000" y="372" width="5200" height="20" fill="#f23a2e"/>

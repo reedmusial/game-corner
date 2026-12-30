@@ -74,12 +74,15 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
 .intro { display: grid; gap: 20px 56px; padding-block: clamp(24px, 4vw, 52px) 20px; }
 .intro .button { margin-top: 20px; }
 @media (min-width: 760px) { .intro { grid-template-columns: 1.15fr 1fr; align-items: end; } }
-.art { overflow: hidden; }
+.art { overflow-x: clip; user-select: none; -webkit-user-select: none; }
 .art svg { position: relative; left: 50%; display: block; width: clamp(680px, 100vw, 1240px); translate: -50%; overflow: visible; }
 .b { cursor: pointer; }
 .b .cap { transition: transform .08s; }
 .b:active .cap { transform: translateY(10px); }
-#stick { transform-origin: 404px 288px; transition: transform .18s ease-out; }
+#stick { cursor: grab; touch-action: none; }
+#stick.held { cursor: grabbing; }
+#shaft { transform-origin: 404px 288px; }
+#knob { transform-origin: 404px 80px; }
 
 /* Games */
 .shelf { padding-block: clamp(28px, 4vw, 52px) clamp(48px, 6vw, 80px); background: var(--cabinet); color: var(--ink); }
