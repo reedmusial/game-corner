@@ -1,17 +1,28 @@
 /*
-  The list of games on the site. It starts empty.
+  The list of games on the site.
 
-  To add a game:
+  To link to a game on another website, add an entry with its address. It opens in a new tab:
+
+       {
+         id: "some-game",               // lowercase letters, digits and hyphens
+         title: "Some Game",
+         blurb: "One line about it.",   // shown on the card
+         url: "https://example.com/",
+         color: "#f23a2e",              // optional, card colour
+         cover: "images/some-game.svg"  // optional, card picture
+       }
+
+  To add a game that plays on this site:
 
   1. Add an entry to the list below:
 
        {
-         id: "my-game",                 // lowercase letters, digits and hyphens
+         id: "my-game",
          title: "My Game",
-         blurb: "One line about it.",   // shown on the card
+         blurb: "One line about it.",
          help: "How to play.",          // optional, shown under the game
-         color: "#f23a2e",              // optional, card colour
-         cover: "games/my-game/cover.png" // optional, card picture
+         color: "#f23a2e",
+         cover: "games/my-game/cover.png"
        }
 
   2. Create games/my-game/game.js:
@@ -26,4 +37,13 @@
          };
        });
 */
-window.GAMES = [];
+window.GAMES = [
+  {
+    id: "krillion",
+    title: "Krillion",
+    blurb: "Seven questions a day. The rarer your answer, the more you score.",
+    url: "https://krillion.io/",
+    color: "#2f8ac2",
+    cover: "images/krillion.svg"
+  }
+];
