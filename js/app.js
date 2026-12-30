@@ -193,12 +193,11 @@
   {
     const LENGTH = 208;                           // base to middle of the knob, in SVG units
     const REACH = { side: 90, away: 36, near: 60 };  // how far the knob can travel
+    const DAMPING = 9;                            // lower wobbles more when let go
     const stick = $("stick");
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     let x = 0, y = 0, vx = 0, vy = 0;             // knob's offset from upright, and its speed
-    let toX = 0, toY = 0, damping = 26;           // where it's springing to; lower damping wobbles more
     let grab = null;                              // pointer position minus knob offset, while held
-    let rested = true;                            // false after a drag, so it stays centred until the pointer leaves
     let frame = 0, last = 0;
 
     function draw() {
@@ -210,20 +209,14 @@
     function step(now) {
       const dt = Math.min((now - last) / 1000, 1 / 30);
       last = now;
-      vx += ((toX - x) * 320 - vx * damping) * dt;
-      vy += ((toY - y) * 320 - vy * damping) * dt;
+      vx -= (x * 320 + vx * DAMPING) * dt;
+      vy -= (y * 320 + vy * DAMPING) * dt;
       x += vx * dt;
       y += vy * dt;
-      const moving = Math.hypot(toX - x, toY - y) > 0.1 || Math.hypot(vx, vy) > 1;
-      if (!moving) { x = toX; y = toY; vx = vy = 0; }
+      const moving = Math.hypot(x, y) > 0.1 || Math.hypot(vx, vy) > 1;
+      if (!moving) x = y = vx = vy = 0;
       draw();
       frame = moving ? requestAnimationFrame(step) : 0;
-    }
-
-    function springTo(newX, newY, newDamping) {
-      toX = newX; toY = newY; damping = newDamping;
-      if (calm.matches) { x = toX; y = toY; draw(); return; }
-      if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
     }
 
     const scale = () => stick.getScreenCTM().a;   // screen pixels per SVG unit
@@ -240,31 +233,19 @@
     // Fires on release and also if the browser cancels the drag.
     stick.addEventListener("lostpointercapture", () => {
       grab = null;
-      rested = false;
       stick.classList.remove("held");
-      springTo(0, 0, 9);
+      if (calm.matches) { x = y = 0; draw(); return; }
+      last = performance.now();
+      frame = requestAnimationFrame(step);
     });
 
-    $("home").addEventListener("pointermove", e => {
-      if (grab) {
-        if (e.pointerId !== grab.id) return;
-        x = e.clientX / scale() - grab.x;
-        y = e.clientY / scale() - grab.y;
-        const over = Math.hypot(x / REACH.side, y / (y < 0 ? REACH.away : REACH.near));
-        if (over > 1) { x /= over; y /= over; }
-        draw();
-      } else if (rested && !calm.matches) {
-        // Not being dragged: lean a little toward the pointer.
-        const box = stick.ownerSVGElement.getBoundingClientRect();
-        const away = (e.clientX - box.x - box.width / 2) / innerWidth;
-        const lean = Math.max(-18, Math.min(18, away * 40)) * Math.PI / 180;
-        springTo(LENGTH * Math.sin(lean), LENGTH * (1 - Math.cos(lean)), 26);
-      }
-    });
-    $("home").addEventListener("pointerleave", () => {
-      if (grab) return;
-      if (rested) springTo(0, 0, 26);
-      rested = true;
+    stick.addEventListener("pointermove", e => {
+      if (e.pointerId !== grab?.id) return;
+      x = e.clientX / scale() - grab.x;
+      y = e.clientY / scale() - grab.y;
+      const over = Math.hypot(x / REACH.side, y / (y < 0 ? REACH.away : REACH.near));
+      if (over > 1) { x /= over; y /= over; }
+      draw();
     });
   }
 }
