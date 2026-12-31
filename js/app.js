@@ -22,13 +22,13 @@
   /* ---------- Homepage ---------- */
 
   function renderHome() {
-    $("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
     $("no-games").hidden = games.length > 0;
     $("game-list").innerHTML = games.map(g => `
       <a class="card" ${g.url ? `href="${esc(g.url)}" target="_blank" rel="noopener"` : `href="${esc(g.page || `#play-${g.id}`)}"`}>
         <span class="cover" style="--c:${esc(g.color || "#2456e6")}">
           ${g.cover ? `<img src="${esc(g.cover)}" alt="">` : esc(g.title[0])}
         </span>
+        ${g.icon ? `<img class="icon" src="${esc(g.icon)}" alt="">` : ""}
         <span class="info">
           <h3>${esc(g.title)}</h3>
           <span>${esc(g.blurb || "")}</span>

@@ -6,6 +6,10 @@ A small website of browser games for learning things and taking a break. It's fr
 
 ![The periodic table game, with row 2 highlighted and lithium selected](images/readme-periodic-table.png)
 
+## Every day
+
+The homepage has a new true or false question, cryptic clue and element each day.
+
 ## Games
 
 ### Periodic Table
@@ -22,6 +26,25 @@ Learn all 118 elements, by row, by family, or all at once.
 
 Learn, Test and Sprint can ask for names, symbols, places on the table or clues. You can pick from four answers or type your own. An element counts as known once you get it right twice in a row.
 
+### Area Codes
+
+Learn all 372 area codes in the 50 states and Washington, DC, on a map you can zoom and drag. Study one state, a region, the big cities, or the whole country.
+
+![The area codes game, zoomed in on Texas with 512 selected](images/readme-area-codes.png)
+
+| Mode | How it works |
+| --- | --- |
+| Explore | Look around the map, or search for a code, city or state. Color the map by state, age, how many codes share a place, or your progress. |
+| Learn | Meet a few codes at a time. The ones you miss come back sooner, and the ones you know come back days later. |
+| Test | One try at each question, then see what you missed on the map. |
+| Sprint | Answer as many as you can in 60 seconds. |
+| Survival | Keep going until you miss three. |
+| Fill | Start with an empty map and type every code you can remember. |
+
+Learn, Test, Sprint and Survival can ask for the state, the city, the code or the spot on the map. A code counts as known once you get it right twice in a row.
+
+The borders on the map are close, not exact. Puerto Rico, Guam and the other territories aren't included.
+
 ### Clue Corner
 
 Solve one cryptic clue a day. A cryptic clue gives you the answer twice: once as a plain definition, and once as wordplay. Each hint or letter you take adds 1 to your score, and the aim is to finish at par or under. Wrong guesses are free.
@@ -34,11 +57,11 @@ A daily question game on its own website, [krillion.io](https://krillion.io/). G
 
 ## Make it yours
 
-Settings has two themes, Cyber blue and Light pink. You can also change the colors, how round the corners are, the element colors and the sound.
+Settings has three themes: Midnight, Cyber blue and Light pink. You can also change the colors, how round the corners are, the element colors and the sound.
 
 ## Ideas
 
-Jot down anything you'd like added or fixed in the note pad on the home page. Ideas stay in your browser until you press **Send**, which opens a [GitHub issue](https://github.com/reedmusial/game-corner/issues) for you to post. You'll need a free GitHub account for that part.
+Jot down anything you'd like added or fixed in the note pad on the home page: press **Have an idea?** under the games. Ideas stay in your browser until you press **Send**, which opens a [GitHub issue](https://github.com/reedmusial/game-corner/issues) for you to post. You'll need a free GitHub account for that part.
 
 ## Your progress
 
@@ -58,12 +81,22 @@ Add an entry to the list in `js/games.js`. The notes at the top of that file cov
 | Themes and default colors | `js/settings.js` |
 | Fonts, buttons and panels | `css/base.css` |
 | The home page | `index.html` and `css/style.css` |
+| The true or false questions | `js/facts.js` |
+| What changes each day on the home page | `js/today.js` |
 | Element facts and clues | `games/periodic-table/elements.js` |
 | The note pad | `js/ideas.js` |
 | How the periodic table plays | `games/periodic-table/app.js` |
+| The area codes, their cities and years | `games/area-codes/codes.js` |
+| The area code borders | `games/area-codes/shapes.js` |
+| How the map moves and labels itself | `games/area-codes/map.js` |
+| How the area codes game plays | `games/area-codes/app.js` |
 | The daily and practice clues | `games/clue-corner/clues.js` |
 | How Clue Corner plays | `games/clue-corner/app.js` |
 
+## Area code data
+
+The codes and the years they started come from the [North American Numbering Plan Administrator](https://nanpa.com/), as of December 2026. There's no official map of the borders, so they were worked out by placing each town with a phone exchange on the map and giving every spot to its nearest town. Town locations and state outlines are from the US Census Bureau and the US Geological Survey.
+
 ## Fonts
 
-Barlow Semi Condensed, Montserrat and JetBrains Mono, all under the SIL Open Font License. The license files are in `fonts/`.
+Grandstander, Barlow Semi Condensed, Montserrat and JetBrains Mono, all under the SIL Open Font License. The license files are in `fonts/`.

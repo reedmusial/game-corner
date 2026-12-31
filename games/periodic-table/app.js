@@ -54,6 +54,10 @@
   settings.asks = Object.keys(ASKS).filter(a => [].concat(settings.asks).includes(a));
   if (!settings.asks.length) settings.asks = ["name", "symbol"];
 
+  // A link such as index.html#26 opens on that element.
+  const linked = ELEMENTS.find(e => `#${e.n}` === location.hash);
+  if (linked) Object.assign(settings, { mode: "explore", at: linked.n, set: LISTS.rows.ids.find(id => SETS[id].has(linked)) });
+
   let round = null;        // the round being played, or null
   let query = "";          // Explore's search
   let onlyGroup = null;    // Explore's highlighted legend entry

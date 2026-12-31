@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Game Corner</title>
-<meta name="claude:search" content="Game Corner is a small, simple website for picking a quick browser game. The homepage shows the site name, today's date, a little joystick you can drag, and a grid of games with pictures. Some games play on the site itself, such as Periodic Table, which teaches all 118 elements; others, such as Krillion, open their official website in a new tab. A settings page changes the theme (cyber blue or light pink), colors and style. Also known as a mini games site or game hub.">
+<meta name="claude:search" content="Game Corner is a small, simple website for picking a quick browser game. The homepage shows the site name, today's date, a little joystick you can drag, a daily true or false question, clue and element, and a row of games with pictures. Some games play on the site itself, such as Periodic Table, which teaches all 118 elements; others, such as Krillion, open their official website in a new tab. A settings page changes the theme (midnight, cyber blue or light pink), colors and style. Also known as a mini games site or game hub.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/base.css">
@@ -14,15 +14,19 @@
 <body>
 
 <main id="view-home">
-  <header id="home">
-    <div>
-      <h1>Game <em>Corner</em></h1>
-      <p id="today" class="label"></p>
+  <header class="top">
+    <p id="greeting"></p>
+    <a class="pill" href="settings.html">Settings</a>
+  </header>
+
+  <div id="home">
+    <div class="name">
+      <h1>Game Corner</h1>
+      <p id="today"></p>
     </div>
-    <a class="btn quiet" href="settings.html">Settings</a>
 
     <!-- The stick can be dragged around. -->
-    <svg class="joystick" viewBox="304 14 200 336" aria-hidden="true">
+    <svg class="joystick" viewBox="314 14 180 330" aria-hidden="true">
       <defs>
         <radialGradient id="ball" cx=".35" cy=".3" r=".8">
           <stop offset="0" class="ball-light"/><stop offset=".55" class="ball-mid"/><stop offset="1" class="ball-dark"/>
@@ -31,11 +35,10 @@
           <stop offset="0" stop-color="#f3f6ff"/><stop offset=".45" stop-color="#b4bfdd"/><stop offset="1" stop-color="#66739c"/>
         </linearGradient>
       </defs>
-      <ellipse cx="404" cy="300" rx="84" ry="42" fill="var(--base-side)"/>
-      <ellipse cx="404" cy="288" rx="84" ry="42" fill="var(--base-top)"/>
+      <path d="M320 344V322Q320 302 340 302H468Q488 302 488 322V344Z" fill="var(--base-side)"/>
+      <path d="M352 302Q352 270 404 270T456 302Z" fill="var(--base-top)"/>
       <g id="stick">
         <path id="shaft" d="M392 80H416L420 286A16 8 0 0 1 388 286Z" fill="url(#steel)"/>
-        <ellipse cx="404" cy="284" rx="30" ry="13" fill="var(--base-side)"/>
         <g id="knob">
           <circle class="knob-ball" cx="404" cy="80" r="60" fill="url(#ball)"/>
           <path class="knob-heart" d="M404 146C318 88 330 20 372 20C390 20 401 31 404 42C407 31 418 20 436 20C478 20 490 88 404 146Z" fill="url(#ball)"/>
@@ -43,24 +46,57 @@
         </g>
       </g>
     </svg>
-  </header>
+
+    <section class="fact">
+      <h2>True or false?</h2>
+      <p id="fact" class="read"></p>
+      <div id="fact-choices">
+        <button class="pill" value="true">True</button>
+        <button class="pill" value="false">False</button>
+      </div>
+      <p id="fact-answer" class="more" role="status" tabindex="-1"></p>
+    </section>
+
+    <hr>
+
+    <section class="clue">
+      <h2>Today’s clue</h2>
+      <p class="read"><a id="daily-clue" href="games/clue-corner/index.html"></a></p>
+      <p id="clue-state" class="more"></p>
+    </section>
+    <section class="element">
+      <h2>Element of the day</h2>
+      <p class="read"><a id="element"></a></p>
+      <p id="element-about" class="more"></p>
+    </section>
+  </div>
 
   <section id="games">
-    <h2 class="label">Games</h2>
-    <div id="game-list" class="grid"></div>
+    <h2>Games</h2>
+    <div class="cards">
+      <div id="game-list"></div>
+      <button id="open-ideas" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M24 16v16M16 24h16"/></svg>
+        <b>Have an idea?</b>
+        <span id="idea-count"></span>
+      </button>
+    </div>
     <p id="no-games" hidden>No games yet.</p>
   </section>
 
   <!-- Shown once a game played on this site has a best score. -->
   <section id="scores" hidden>
-    <h2 class="label">Your best scores</h2>
+    <h2>Your best scores</h2>
     <ol id="score-list"></ol>
-    <button id="clear-scores" class="btn quiet" type="button">Clear scores</button>
+    <button id="clear-scores" class="pill" type="button">Clear scores</button>
   </section>
 
-  <section id="ideas">
-    <h2 class="label">Ideas</h2>
-    <div class="pad frame">
+  <dialog id="ideas" class="frame" aria-labelledby="ideas-title">
+    <div class="pad">
+      <div class="pad-head">
+        <h2 id="ideas-title">Ideas</h2>
+        <button id="close-ideas" class="pill" type="button">Close</button>
+      </div>
       <form id="idea-form">
         <label for="idea">What should be added or fixed?</label>
         <textarea id="idea" rows="3" maxlength="500"></textarea>
@@ -70,7 +106,7 @@
       <ul id="idea-list"></ul>
       <p class="pad-note">Ideas stay in this browser until you send them. Send posts one publicly on GitHub, where Reed will see it. You’ll need a free GitHub account. <a id="sent-ideas" target="_blank" rel="noopener">See sent ideas</a></p>
     </div>
-  </section>
+  </dialog>
 </main>
 
 <main id="view-play" hidden>
@@ -93,6 +129,11 @@
   <p id="play-help"></p>
 </main>
 
+<script src="games/periodic-table/elements.js"></script>
+<script src="games/clue-corner/clues.js"></script>
+<script src="games/clue-corner/wordplay.js"></script>
+<script src="js/facts.js"></script>
+<script src="js/today.js"></script>
 <script src="js/games.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ideas.js"></script>

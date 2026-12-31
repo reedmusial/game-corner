@@ -5,10 +5,12 @@
 @font-face { font-family: "Barlow Semi"; font-weight: 600; font-display: swap; src: url("../fonts/barlow-600.woff2") format("woff2"); }
 @font-face { font-family: "Barlow Semi"; font-weight: 700; font-display: swap; src: url("../fonts/barlow-700.woff2") format("woff2"); }
 @font-face { font-family: "Montserrat"; font-weight: 800; font-display: swap; src: url("../fonts/montserrat-800.woff2") format("woff2"); }
+@font-face { font-family: "Grandstander"; font-weight: 100 900; font-display: swap; src: url("../fonts/grandstander.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("../fonts/jetbrains-mono-400.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("../fonts/jetbrains-mono-700.woff2") format("woff2"); }
 
 :root {
+  --hand: "Grandstander", "Comic Sans MS", "Chalkboard SE", sans-serif;   /* the homepage and page titles */
   --display: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --right: #23824a;
@@ -22,6 +24,14 @@
   --tile: color-mix(in srgb, var(--ink) 15%, var(--bg));
   --line: color-mix(in srgb, var(--accent) 34%, var(--bg));
   --muted: color-mix(in srgb, var(--ink) 74%, var(--bg));
+}
+/* Midnight: plain black with neutral grays, so the pictures bring the color. */
+[data-theme="midnight"], .set-theme[data-pick="midnight"] {
+  --glow: transparent;
+  --grid: transparent;
+  --panel: color-mix(in srgb, var(--ink) 9%, var(--bg));
+  --line: color-mix(in srgb, var(--ink) 24%, var(--bg));
+  --muted: color-mix(in srgb, var(--ink) 66%, var(--bg));
 }
 /* Light pink: white panels, so the pink reads as the background. */
 [data-theme="pink"] { --panel: color-mix(in srgb, #fff 72%, var(--bg)); }
@@ -85,11 +95,14 @@ button { touch-action: manipulation; }
     var(--panel);
   background-repeat: no-repeat;
 }
-/* Brackets need square corners; light pink gets a soft rounded frame instead. */
-[data-theme="pink"] .frame {
-  border: 2px solid var(--line);
+/* Brackets need square corners, so the rounder themes get a plain frame instead. */
+[data-theme="midnight"] .frame, [data-theme="pink"] .frame {
+  border: 1px solid var(--line);
   border-radius: min(var(--corners), 24px);
   background: var(--panel);
+}
+[data-theme="pink"] .frame {
+  border-width: 2px;
   box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
@@ -108,6 +121,21 @@ button { touch-action: manipulation; }
   align-items: center;
   justify-content: center;
 }
+/* The quieter button on the homepage. Rounder than the theme's corners, but still square when they are. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 18px;
+  border: 0;
+  border-radius: calc(var(--corners) * 2);
+  background: color-mix(in srgb, var(--ink) 13%, var(--bg));
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pill:hover { background: color-mix(in srgb, var(--ink) 22%, var(--bg)); }
+
 .btn:hover { box-shadow: 0 0 18px var(--glow); }
 .btn.quiet { background: transparent; border-color: var(--line); color: var(--ink); font-weight: 400; }
 .btn.quiet:hover { border-color: var(--accent); }

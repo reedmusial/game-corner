@@ -3,6 +3,7 @@
   const ISSUES = "https://github.com/reedmusial/game-corner/issues";
   const $ = id => document.getElementById(id);
   const load = () => WB.get("ideas", []);   // [{ text, sent }], newest first; read fresh each time in case another tab changed it
+  const pad = $("ideas");
   const save = ideas => { WB.set("ideas", ideas); draw(); };
 
   const button = (text, label, onClick) => {
@@ -22,7 +23,9 @@
   }
 
   function draw() {
-    $("idea-list").replaceChildren(...load().map((idea, i) => {
+    const ideas = load();
+    $("idea-count").textContent = ideas.length ? `${ideas.length} in your note pad` : "Jot it in the note pad";
+    $("idea-list").replaceChildren(...ideas.map((idea, i) => {
       const item = document.createElement("li"), text = document.createElement("p"), send = document.createElement("a");
       text.textContent = idea.text;
       send.href = issueLink(idea.text);
@@ -71,6 +74,10 @@
     $("idea-form").requestSubmit();
   });
   addEventListener("storage", draw);
+
+  $("open-ideas").addEventListener("click", () => { pad.showModal(); $("idea").focus(); });
+  $("close-ideas").addEventListener("click", () => pad.close());
+  pad.addEventListener("click", e => { if (e.target === pad) pad.close(); });   // outside the pad
 
   $("sent-ideas").href = ISSUES;
   draw();

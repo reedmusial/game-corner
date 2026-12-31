@@ -9,6 +9,10 @@
 */
 (() => {
   const THEMES = {
+    midnight: {
+      name: "Midnight", bg: "#0a0a0a", ink: "#ffffff", accent: "#ffcb3d", corners: 12,
+      families: { alkali: "#ff7a7a", alkaline: "#ffab5e", transition: "#6cb2ff", post: "#63d8ea", metalloid: "#4fd6a0", nonmetal: "#b4de66", halogen: "#ffe07a", noble: "#e8e8ee", lanthanide: "#a7a2ff", actinide: "#e27ce0" }
+    },
     blue: {
       name: "Cyber blue", bg: "#0a1830", ink: "#e0edfc", accent: "#56a8ff", corners: 2,
       families: { alkali: "#ff7a7a", alkaline: "#ffab5e", transition: "#56a8ff", post: "#63d8ea", metalloid: "#4fd6a0", nonmetal: "#b4de66", halogen: "#ffd95e", noble: "#e3ecf7", lanthanide: "#9a95ff", actinide: "#e27ce0" }
@@ -18,11 +22,12 @@
       families: { alkali: "#ef4b5f", alkaline: "#ff9a62", transition: "#ff8fc0", post: "#f2c23e", metalloid: "#4fc4a0", nonmetal: "#5fbdec", halogen: "#4a68ea", noble: "#c3a2f3", lanthanide: "#dc5fd0", actinide: "#a8437a" }
     }
   };
+  const DEFAULT = "midnight";
   const SAMPLES = { alkali: "Na", alkaline: "Ca", transition: "Fe", post: "Al", metalloid: "Si", nonmetal: "C", halogen: "Cl", noble: "Ne", lanthanide: "Nd", actinide: "U" };
 
   // custom: { themeId: { bg, accent, corners, families: {} } }, so each theme keeps its own changes
-  const look = Object.assign({ theme: "blue", tiles: "outline", sound: true, custom: {} }, WB.get("look", {}));
-  if (!THEMES[look.theme]) look.theme = "blue";
+  const look = Object.assign({ theme: DEFAULT, tiles: "outline", sound: true, custom: {} }, WB.get("look", {}));
+  if (!THEMES[look.theme]) look.theme = DEFAULT;
 
   // Black or white, whichever reads better on a color (WCAG contrast).
   function textOn(hex) {

@@ -45,7 +45,7 @@ function contrast(one, two) {
 test("picking a theme applies it, saves it and marks it as picked", async t => {
   const page = await openSettings(t);
   const before = { ...page.window.WB.look.current() };
-  assert.deepEqual(pressed(page, "data-pick"), ["blue"]);
+  assert.deepEqual(pressed(page, "data-pick"), ["midnight"]);
 
   page.click('[data-pick="pink"]');
   assert.equal(root(page).dataset.theme, "pink");
@@ -68,8 +68,8 @@ test("the saved look is applied when a page opens, on the homepage too", t => {
 
 test("a saved theme that no longer exists falls back to a real one", async t => {
   const page = await openSettings(t, { saved: { "wb.look": { theme: "retired", sound: false } } });
-  assert.equal(root(page).dataset.theme, "blue");
-  assert.deepEqual(pressed(page, "data-pick"), ["blue"]);
+  assert.equal(root(page).dataset.theme, "midnight");
+  assert.deepEqual(pressed(page, "data-pick"), ["midnight"]);
   assert.equal(page.window.WB.look.soundOn(), false, "the other settings are kept");
   assert.deepEqual(page.errors, []);
 });
@@ -137,7 +137,7 @@ test("corners can be changed, all the way down to square", async t => {
     choose(page, "[data-corners]", String(corners));
     assert.equal(parseFloat(root(page).style.getPropertyValue("--corners")), corners);
     assert.equal(page.$("[data-corners]").value, String(corners));
-    assert.equal(page.saved("wb.look").custom.blue.corners, corners);
+    assert.equal(page.saved("wb.look").custom.midnight.corners, corners);
   }
 });
 
@@ -159,7 +159,7 @@ test("each element family's color can be changed on its own, with a sample that 
     assert.ok(contrast(style.getPropertyValue("--t"), color) > 7, `sample text on ${color}`);
   }
   assert.deepEqual({ ...page.window.WB.look.current().families }, { ...before, ...changes });
-  assert.deepEqual(page.saved("wb.look").custom.blue.families, changes);
+  assert.deepEqual(page.saved("wb.look").custom.midnight.families, changes);
 });
 
 // ---------- tiles, sound and telling the page ----------
