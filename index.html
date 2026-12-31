@@ -57,6 +57,20 @@
     <ol id="score-list"></ol>
     <button id="clear-scores" class="btn quiet" type="button">Clear scores</button>
   </section>
+
+  <section id="ideas">
+    <h2 class="label">Ideas</h2>
+    <div class="pad frame">
+      <form id="idea-form">
+        <label for="idea">What should be added or fixed?</label>
+        <textarea id="idea" rows="3" maxlength="500"></textarea>
+        <button class="btn">Add</button>
+        <span id="idea-status" role="status"></span>
+      </form>
+      <ul id="idea-list"></ul>
+      <p class="pad-note">Ideas stay in this browser until you send them. Send posts one publicly on GitHub, where Reed will see it. You’ll need a free GitHub account. <a id="sent-ideas" target="_blank" rel="noopener">See sent ideas</a></p>
+    </div>
+  </section>
 </main>
 
 <main id="view-play" hidden>
@@ -81,5 +95,6 @@
 
 <script src="js/games.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ideas.js"></script>
 </body>
 </html>

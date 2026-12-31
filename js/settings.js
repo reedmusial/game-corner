@@ -108,7 +108,7 @@
       </section>
       <section>
         <h2>Saved games</h2>
-        <p class="set-note">Settings, scores and progress are saved in this browser only, so everyone who plays has their own. Save a backup file to keep yours safe or move it to another device.</p>
+        <p class="set-note">Settings, scores, progress and ideas are saved in this browser, so everyone who plays has their own. Save a backup file to keep yours safe or move it to another device.</p>
         <div class="set-buttons">
           <button class="btn quiet" data-export>Save a backup</button>
           <button class="btn quiet" data-import>Load a backup</button>
@@ -157,7 +157,7 @@
       if (e.target.type !== "file" || !e.target.files[0]) return;
       const file = e.target.files[0];
       e.target.value = "";
-      if (!confirm("Replace the settings, scores and progress saved in this browser with the ones in this file?")) return;
+      if (!confirm("Replace the settings, scores, progress and ideas saved in this browser with the ones in this file?")) return;
       try { WB.importAll(await file.text()); location.reload(); }
       catch (err) { box.querySelector("[data-message]").textContent = "That file isn’t a Game Corner backup, so nothing was changed."; }
     });
