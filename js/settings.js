@@ -15,7 +15,7 @@
     },
     pink: {
       name: "Light pink", bg: "#fff0f6", ink: "#56193b", accent: "#d41c70", corners: 16,
-      families: { alkali: "#ef4b5f", alkaline: "#ff9a62", transition: "#ff8fc0", post: "#f2c23e", metalloid: "#4fc4a0", nonmetal: "#5fbdec", halogen: "#7d8ff5", noble: "#b48af0", lanthanide: "#dc5fd0", actinide: "#a8437a" }
+      families: { alkali: "#ef4b5f", alkaline: "#ff9a62", transition: "#ff8fc0", post: "#f2c23e", metalloid: "#4fc4a0", nonmetal: "#5fbdec", halogen: "#4a68ea", noble: "#c3a2f3", lanthanide: "#dc5fd0", actinide: "#a8437a" }
     }
   };
   const SAMPLES = { alkali: "Na", alkaline: "Ca", transition: "Fe", post: "Al", metalloid: "Si", nonmetal: "C", halogen: "Cl", noble: "Ne", lanthanide: "Nd", actinide: "U" };

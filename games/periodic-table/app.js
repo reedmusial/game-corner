@@ -37,7 +37,7 @@
   };
 
   const settings = Object.assign(
-    { mode: "explore", set: "row2", asks: ["name", "symbol"], answer: "pick", order: "inorder", count: "10", color: "family", hints: true, at: 1 },
+    { mode: "explore", set: "row2", asks: ["name", "symbol"], answer: "pick", order: "inorder", count: "10", stretch: "all", color: "family", hints: true, at: 3 },
     WB.get("periodic.settings", {})
   );
   let misses = WB.get("periodic.misses", []);
@@ -114,7 +114,9 @@
   function paint() {
     const colors = palette(), set = new Set(inSet().map(e => e.n));
     const exploring = settings.mode === "explore";
-    const q = query.trim().toLowerCase();
+    const q = query.trim().toLowerCase(), found = q && ELEMENTS.some(e => matches(e, q));
+    // Tiles only respond when there's something to pick: exploring, placing an element, or looking back at a finished round.
+    $("board").classList.toggle("still", !(exploring || (round && (round.over || (round.q && round.q.ask === "place" && !round.answered)))));
     for (const e of ELEMENTS) {
       const t = tiles[e.n];
       const shown = exploring || !round || round.over || round.lit.has(e.n);
@@ -123,11 +125,11 @@
       t.style.setProperty("--c", c);
       t.style.setProperty("--t", WB.look.textOn(c));
       const dim = exploring
-        ? (q ? !matches(e, q) : !set.has(e.n)) || (onlyGroup && groupOf(e) !== onlyGroup)
+        ? (found ? !matches(e, q) : !set.has(e.n)) || (onlyGroup && groupOf(e) !== onlyGroup)
         : !set.has(e.n);
       const mark = round && round.marks[e.n];
       t.className = ["tile", !shown && "blank", dim && "dim", mark,
-        exploring && settings.at === e.n && "selected",
+        (exploring ? settings.at : round && round.over && round.look) === e.n && "selected",
         round && !round.over && round.lastLit === e.n && "lit"].filter(Boolean).join(" ");
       t.innerHTML = shown ? `<small>${e.n}</small><b>${e.symbol}</b>` : "";
       t.setAttribute("aria-label", shown
@@ -168,21 +170,24 @@
 
   // ---------- left: sets, with how much of each you know ----------
 
+  const listed = words => words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+
   function drawSets() {
+    $("tally").innerHTML = `Known by <b>${listed(settings.asks)}</b><br>Right twice in a row counts`;
     $("lists").innerHTML = Object.entries(LISTS).map(([id, l]) =>
       `<button data-list="${id}" aria-pressed="${id === list}">${l.name}</button>`).join("");
     $("sets").innerHTML = LISTS[list].ids.filter(id => id !== "misses" || misses.length).map(id => {
       const { name, detail = "", has } = SETS[id], levels = ELEMENTS.filter(has).map(level), total = levels.length;
       const known = levels.filter(l => l === "known").length, started = levels.filter(l => l !== "new").length;
       return `<button class="set${known === total ? " done" : ""}" data-set="${id}" aria-pressed="${id === settings.set}">
-        <span>${name} <small>${detail}</small></span><span class="count">${known}/${total}</span>
+        <span>${name} <small>${detail}</small></span><span class="count">${known}/${total}<span class="offscreen"> known</span></span>
         <i style="--known:${100 * known / total}%;--started:${100 * started / total}%"></i></button>`;
     }).join("");
   }
 
   // ---------- right: readout and options ----------
 
-  const segment = (key, options, label) => `<div class="seg" role="group" aria-label="${label}">${
+  const segment = (key, options, label) => `<div class="seg${Array.isArray(settings[key]) ? " many" : ""}" role="group" aria-label="${label}">${
     Object.entries(options).map(([id, name]) => {
       const on = Array.isArray(settings[key]) ? settings[key].includes(id) : String(settings[key]) === id;
       return `<button data-key="${key}" data-value="${id}" aria-pressed="${on}">${name}</button>`;
@@ -198,13 +203,15 @@
     const { mode } = settings, quiz = mode === "learn" || mode === "test" || mode === "sprint";
     const parts = [];
     if (mode === "explore") {
-      parts.push(group("Find", `<input type="search" id="search" aria-label="Find an element" placeholder="Name, symbol or number" autocomplete="off" value="${escape(query)}">`));
+      parts.push(group("Find", `<input type="search" id="search" aria-label="Find an element" placeholder="Name, symbol or number" autocomplete="off" value="${escape(query)}"><p class="hint" id="nohit" role="status"></p>`));
       parts.push(option("color", COLORINGS, "Color by"));
     }
-    if (quiz) parts.push(option("asks", ASKS, "Ask"));
+    if (quiz) parts.push(group("Ask (pick any)", segment("asks", ASKS, "Ask, pick any") + `<p class="hint" id="lastask" role="status"></p>`));
     if (quiz && settings.asks.some(a => a !== "place")) parts.push(option("answer", { pick: "Picking", type: "Typing" }, "Answer by"));
     if (mode === "test" || mode === "sprint") parts.push(option("order", { inorder: "In order", shuffled: "Shuffled" }, "Order"));
-    if (mode === "test" && settings.order === "shuffled") parts.push(option("count", { 10: "10", 25: "25", all: "All" }, "Questions"));
+    const lengths = { 10: "10", 25: "25", all: "All" };
+    if (mode === "test" && settings.order === "shuffled") parts.push(option("count", lengths, "Questions"));
+    if (mode === "test" && settings.order === "inorder" && inSet().length > 10) parts.push(option("stretch", lengths, "Questions"));
     if (mode !== "explore") parts.push(`<div class="inline">${option("hints", { true: "On", false: "Off" }, "Color hints")}</div>`);
     $("setup").innerHTML = parts.join("");
     $("restart").hidden = mode === "explore";
@@ -216,7 +223,7 @@
     const time = `<span id="time">${clock(round ? shownTime() : settings.mode === "sprint" ? 60000 : 0)}</span>`;
     const cells = settings.mode === "fill"
       ? { Found: `<span id="found">${r.right}</span>`, Time: time, Left: (r.of || inSet().length) - r.right }
-      : { Accuracy: r.done ? Math.round(100 * r.right / r.done) + "%" : "–", Time: time, Streak: r.streak };
+      : { Accuracy: r.done ? Math.round(100 * r.right / r.done) + "%" : "–", [r.pausedAt ? "Paused" : "Time"]: time, Streak: r.streak };
     $("stats").innerHTML = Object.entries(cells).map(([name, value]) => `<div><dt class="label">${name}</dt><dd>${value}</dd></div>`).join("");
   }
 
@@ -247,6 +254,15 @@
     });
   }
 
+  // After a round, picking a tile shows what it is under the score.
+  function lookUp(n) {
+    const e = byNumber[n];
+    round.look = n;
+    $("note").innerHTML = `<b>${e.name} is ${e.symbol}, number ${n}.</b> ${e.clue}`;
+    paint();
+    say(`${e.name}. ${e.clue}`);
+  }
+
   // Previous and Next stay inside the chosen set.
   function step(by) {
     const set = inSet(), at = settings.at;
@@ -259,7 +275,17 @@
 
   const bestKey = () => [settings.mode, settings.set,
     ...(settings.mode === "fill" ? [] : [[...settings.asks].sort().join("+"), settings.answer]),
-    ...(settings.mode === "fill" ? [] : settings.order === "inorder" ? ["in order"] : settings.mode === "test" ? [settings.count] : [])].join("|");
+    ...(settings.mode === "fill" ? [] : settings.order === "inorder" ? ["in order", ...(settings.mode === "test" && shortened() ? [settings.stretch] : [])] : settings.mode === "test" ? [settings.count] : [])].join("|");
+
+  // A shorter in-order test picks up at the first element you don't know yet.
+  const shortened = () => settings.stretch !== "all" && inSet().length > +settings.stretch;
+  function stretchOf(set) {
+    if (!shortened()) return set;
+    const first = Math.max(0, set.findIndex(e => level(e) !== "known"));
+    const from = Math.min(first, set.length - settings.stretch);
+    return set.slice(from, from + +settings.stretch);
+  }
+
   function bestScore() {
     const b = bests[bestKey()];
     if (settings.mode === "learn" || !b) return "";
@@ -267,9 +293,10 @@
   }
 
   function drawIntro() {
+    const partial = settings.mode === "test" && settings.order === "inorder" && shortened();
     show({
-      badge: inSet().length, label: setName(), title: MODES[settings.mode].name, meta: bestScore(),
-      note: MODES[settings.mode].intro,
+      badge: partial ? settings.stretch : inSet().length, label: setName(), title: MODES[settings.mode].name, meta: bestScore(),
+      note: MODES[settings.mode].intro + (partial ? ` This one starts at ${stretchOf(inSet())[0].name}.` : ""),
       actions: `<button class="btn" data-start>Start</button>`
     });
   }
@@ -284,17 +311,55 @@
   // Back to the start screen; used whenever a mode, set or option changes.
   function reset() {
     stop();
-    drawModes(); drawSets(); drawSetup(); drawStats();
-    if (settings.mode === "explore") drawExplore(); else drawIntro();
+    // In a quiz the answers sit right under the question; in Explore the buttons go under the table.
+    const exploring = settings.mode === "explore";
+    document.querySelector(".page").classList.toggle("quiz", !exploring);
+    $("prompt").after(...(exploring ? [$("chart"), $("actions")] : [$("actions"), $("chart")]));
+    drawModes(); drawSets(); drawSetup(); drawStats(); showSet();
+    if (exploring) drawExplore(); else drawIntro();
     paint();
+  }
+
+  // On a phone the sets are a strip that scrolls sideways, so bring the chosen one into view.
+  function showSet() {
+    const box = $("sets"), on = box.querySelector('[aria-pressed="true"]');
+    if (box.scrollWidth > box.clientWidth) box.scrollLeft = on ? on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2 : 0;
+  }
+
+  let answerLeave = null;   // set while "End this round?" is on screen
+
+  // Checks before a click ends a round that's under way. Learn has no score to lose.
+  function leaveRound(then) {
+    const played = round && !round.over && settings.mode !== "learn" && (settings.mode === "fill" ? round.right : round.done);
+    if (!played) return then();
+    const box = $("leave"), wasPaused = round.pausedAt;
+    pause(); clearTimeout(round.next);
+    $("leave-text").textContent = `${settings.mode === "fill" ? `You’ve found ${played} of ${round.of}.` : settings.mode === "sprint" ? `You have ${round.right} right so far.` : `You’ve answered ${played} of ${round.of}.`} This round’s score won’t be saved. What you’ve learned will be.`;
+    answerLeave = end => {
+      answerLeave = null;
+      if (box.open) box.close();
+      if (end) return then();
+      if (!wasPaused) resume();
+      if (round.answered && round.quick) ask();   // it was about to move on by itself
+    };
+    box.showModal();
+  }
+
+  // The clock stops while you read about a miss.
+  function pause() { if (!round.pausedAt) round.pausedAt = Date.now(); }
+  function resume() {
+    if (!round.pausedAt) return;
+    round.idle += Date.now() - round.pausedAt;
+    round.pausedAt = null;
+    drawStats();
   }
 
   function start() {
     stop();
-    round = { lit: new Set(), marks: {}, right: 0, done: 0, streak: 0, missed: [], recent: [], retry: [], q: null, over: false, startedAt: Date.now() };
+    round = { idle: 0, pausedAt: null, look: null, lit: new Set(), marks: {}, right: 0, done: 0, streak: 0, missed: [], recent: [], retry: [], q: null, over: false, startedAt: Date.now() };
     if (settings.mode === "test") {
-      // In order goes through the whole set, left to right and top to bottom.
-      const pool = settings.order === "inorder" ? inSet() : shuffle(inSet());
+      // In order goes left to right and top to bottom.
+      const pool = settings.order === "inorder" ? stretchOf(inSet()) : shuffle(inSet());
       const all = settings.order === "inorder" || settings.count === "all";
       round.queue = (all ? pool : pool.slice(0, +settings.count)).map(e => ({ e, ask: pickAsk(e) }));
       round.of = round.queue.length;
@@ -307,7 +372,7 @@
 
   // Asks whichever kind of question you're weakest on for this element, so a good round always counts.
   const pickAsk = e => shuffle(settings.asks).sort((a, b) => (recall(e.n, a)?.box ?? 0) - (recall(e.n, b)?.box ?? 0))[0];
-  const elapsed = () => Date.now() - round.startedAt;
+  const elapsed = () => (round.pausedAt || Date.now()) - round.startedAt - round.idle;
 
   // Sprint counts down; everything else counts up. It stops when the round does.
   const shownTime = () => settings.mode === "sprint" ? Math.max(0, 60999 - (round.ms ?? elapsed())) : round.ms ?? elapsed();
@@ -324,7 +389,8 @@
       return readout("Known", `<b>${set.filter(e => level(e) === "known").length}</b>/${set.length}`);
     }
     if (settings.mode === "sprint") return readout("Score", `<b>${round.right}</b>`);
-    return readout("Question", `<b>${Math.min(round.done + (round.answered ? 0 : 1), round.of)}</b>/${round.of}`);
+    return readout("Question", `<b>${Math.min(round.done + (round.answered ? 0 : 1), round.of)}</b>/${round.of}`)
+      + (round.done && round.done < round.of ? `<button class="btn quiet" data-finish>Finish</button>` : "");
   }
 
   // Learn: misses first, then anything due, then what's still being learned, then new elements.
@@ -351,6 +417,7 @@
 
   function ask() {
     clearTimeout(round.next);
+    resume();
     let q;
     if (settings.mode === "learn") {
       q = nextToLearn();
@@ -416,8 +483,10 @@
     });
     paint();
     if (q.ask !== "place" && q.ask !== "clue") reveal(e.n);
+    // The button just pressed is gone, so keep keyboard users at the question instead of the top of the page.
     const input = $("actions").querySelector("input");
     if (input) input.focus({ preventScroll: true });
+    else if (document.activeElement === document.body) $("prompt").focus({ preventScroll: true });
     say({ name: `What is ${e.symbol} called?`, symbol: `What is the symbol for ${e.name}?`, place: `Where does ${e.name} go?`, clue: e.clue }[q.ask]);
   }
 
@@ -472,10 +541,12 @@
       if (given && given !== e.n) round.marks[given] = "bad";
       if (settings.mode === "learn") round.retry.push({ e, ask: kind, after: round.done + 2 });
     }
+    const actions = $("actions"), typo = ok && text && kind !== "symbol" && readName(text) !== e.n;
+    round.quick = settings.mode === "sprint" || (ok && !typo);
+    if (!round.quick) pause();
     beep(ok);
     drawStats(); drawSets(); paint(); reveal(e.n);
 
-    const actions = $("actions"), typo = ok && text && kind !== "symbol" && readName(text) !== e.n;
     actions.querySelectorAll("button, input").forEach(b => { b.disabled = true; });
     actions.querySelectorAll("[data-choice]").forEach(b => {
       if (+b.dataset.choice === e.n) b.classList.add("good");
@@ -492,8 +563,7 @@
     if (typed) actions.querySelector("input").value = typed;
     say(`${ok ? "Right" : "Not quite"}. ${shown}`);
 
-    const quick = settings.mode === "sprint" || (ok && !typo);
-    if (quick) round.next = setTimeout(ask, ok ? 550 : 1300);
+    if (round.quick) round.next = setTimeout(ask, ok ? 550 : 1300);
     else {
       actions.querySelectorAll("[data-skip], [data-type] button").forEach(b => { b.remove(); });
       actions.insertAdjacentHTML("beforeend", `<button class="btn next" data-next>Next</button>`);
@@ -513,31 +583,35 @@
     paint();
   }
 
-  function finish() {
+  // `early` is a test stopped partway: it's scored on what was answered and can't set a best.
+  function finish(early = false) {
     clearInterval(round.ticker); clearTimeout(round.next);
     const ms = settings.mode === "sprint" ? 60000 : elapsed(), mode = settings.mode;
-    const result = { score: round.right, of: mode === "sprint" ? round.done : round.of, ms };
+    const result = { score: round.right, of: mode === "sprint" || early ? round.done : round.of, ms };
     const old = bests[bestKey()];
-    const record = result.score > 0 && (!old || result.score > old.score || (mode !== "sprint" && result.score === old.score && ms < old.ms));
+    const record = !early && result.score > 0 && (!old || result.score > old.score || (mode !== "sprint" && result.score === old.score && ms < old.ms));
     if (record) { bests[bestKey()] = result; WB.set("periodic.bests", bests); }
 
-    round.over = true; round.q = null; round.ms = ms;
+    round.over = true; round.q = null; round.ms = ms; round.pausedAt = null;
     if (mode === "fill") round.missed = inSet().filter(e => !round.lit.has(e.n)).map(e => e.n);
     round.marks = Object.fromEntries(round.missed.map(n => [n, "bad"]));
     if (round.missed.length) { misses = round.missed; WB.set("periodic.misses", misses); }
     drawSets(); drawStats();
 
+    const missed = round.missed.map(n => byNumber[n].name), more = missed.length - 6;
+    const names = listed(more > 1 ? [...missed.slice(0, 6), `${more} more`] : missed);
     show({
       badge: result.of ? Math.round(100 * result.score / result.of) + "%" : "–",
-      label: record && old ? "New best score" : `${MODES[mode].name} finished`,
+      label: record && old ? "New best score" : early ? "Test ended early" : `${MODES[mode].name} finished`,
       title: mode === "sprint" ? `${result.score} right` : `${result.score}/${result.of}`,
-      sub: mode === "sprint" ? `Out of ${result.of} answered` : setName(),
+      sub: mode === "sprint" ? `Out of ${result.of} answered` : early ? `${result.of} of ${round.of} answered` : setName(),
       meta: bestScore(),
-      note: round.missed.length ? "The ones you missed are marked on the table." : result.of ? "Nothing missed." : "",
+      note: `${missed.length ? `You missed ${names}.` : result.of ? "Nothing missed." : ""} Pick any tile to read about it.`,
       actions: `${round.missed.length ? `<button class="btn quiet" data-practice>Learn the misses</button>` : ""}<button class="btn" data-start>Go again</button>`
     });
     paint();
-    say(`Finished. ${result.score} right.`);
+    if (document.activeElement === document.body) $("prompt").focus({ preventScroll: true });
+    say(`Finished. ${result.score} right.${missed.length ? ` You missed ${names}.` : ""}`);
   }
 
   // ---------- fill ----------
@@ -593,32 +667,39 @@
     const b = ev.target.closest("button");
     if (!b) return;
     if (b.dataset.list) {   // only changes which sets are listed, so the round carries on
-      list = b.dataset.list; drawSets();
+      list = b.dataset.list; drawSets(); showSet();
       return $("lists").querySelector(`[data-list="${list}"]`).focus();
     }
-    settings.set = b.dataset.set;
-    settings.order = list === "rows" ? "inorder" : "shuffled";   // a starting point; the Order buttons change it
-    if (!inSet().some(e => e.n === settings.at)) settings.at = inSet()[0].n;
-    query = ""; onlyGroup = null;
-    saveSettings(); reset();
-    $("sets").querySelector(`[data-set="${settings.set}"]`).focus();
+    const id = b.dataset.set;
+    if (id === settings.set && round && !round.over) return;
+    leaveRound(() => {
+      settings.set = id;
+      settings.order = list === "rows" ? "inorder" : "shuffled";   // a starting point; the Order buttons change it
+      if (!inSet().some(e => e.n === settings.at)) settings.at = inSet()[0].n;
+      query = ""; onlyGroup = null;
+      saveSettings(); reset();
+      $("sets").querySelector(`[data-set="${id}"]`).focus();
+    });
   });
 
   $("controls").addEventListener("click", ev => {
     const b = ev.target.closest("[data-key]");
     if (ev.target.closest("#restart")) return start();
     if (!b) return;
-    const { key, value } = b.dataset;
-    if (key === "asks") {
-      const next = settings.asks.includes(value) ? settings.asks.filter(a => a !== value) : [...settings.asks, value];
-      if (!next.length) return;   // at least one kind of question stays on
-      settings.asks = Object.keys(ASKS).filter(a => next.includes(a));
-    } else settings[key] = key === "hints" ? value === "true" : value;
-    saveSettings();
-    if (key === "hints") { drawSetup(); paint(); }   // only changes the colors, so the round carries on
-    else { onlyGroup = null; reset(); }
-    const again = $("controls").querySelector(`[data-key="${key}"][data-value="${value}"]`);
-    if (again) again.focus();
+    const { key, value } = b.dataset, asks = settings.asks;
+    const next = asks.includes(value) ? asks.filter(a => a !== value) : [...asks, value];
+    if (key === "asks" && !next.length) { $("lastask").textContent = "At least one has to stay on."; return; }
+    if (key !== "asks" && String(settings[key]) === value && round && !round.over) return;
+    const change = () => {
+      settings[key] = key === "asks" ? Object.keys(ASKS).filter(a => next.includes(a)) : key === "hints" ? value === "true" : value;
+      saveSettings();
+      if (key === "hints") { drawSetup(); paint(); }
+      else { onlyGroup = null; reset(); }
+      const again = $("controls").querySelector(`[data-key="${key}"][data-value="${value}"]`);
+      if (again) again.focus();
+    };
+    if (key === "hints") change();   // only changes the colors, so the round carries on
+    else leaveRound(change);
   });
   $("controls").addEventListener("input", ev => {
     if (ev.target.id !== "search") return;
@@ -626,6 +707,7 @@
     const q = query.trim().toLowerCase();
     const hit = q && (ELEMENTS.find(e => e.symbol.toLowerCase() === q || String(e.n) === q) || ELEMENTS.find(e => e.name.toLowerCase().startsWith(q)) || ELEMENTS.find(e => matches(e, q)));
     if (hit) { settings.at = hit.n; saveSettings(); drawExplore(); reveal(hit.n); }
+    $("nohit").textContent = q && !hit ? "No element matches that. Try a name, a symbol like Fe, or a number up to 118." : "";
     paint();
   });
 
@@ -644,7 +726,8 @@
     if (settings.mode === "explore") {
       settings.at = n; saveSettings(); drawExplore(); paint();
       say(`${byNumber[n].name}. ${byNumber[n].clue}`);
-    } else if (round && round.q && round.q.ask === "place") settle(n === round.q.e.n, n);
+    } else if (round && round.over) lookUp(n);
+    else if (round && round.q && round.q.ask === "place") settle(n === round.q.e.n, n);
   });
   $("board").addEventListener("keydown", ev => {
     const t = ev.target.closest(".tile");
@@ -665,6 +748,11 @@
     if (d.step) step(+d.step);
     if (d.choice) settle(+d.choice === round.q.e.n, +d.choice);
   });
+  $("prompt").addEventListener("click", ev => { if (ev.target.closest("[data-finish]")) finish(true); });
+  $("leave").addEventListener("click", ev => { if (ev.target.value && answerLeave) answerLeave(ev.target.value === "end"); });
+  // Escape keeps playing. A late "close" from an earlier question mustn't answer a new one.
+  $("leave").addEventListener("cancel", ev => { ev.preventDefault(); if (answerLeave) answerLeave(false); });
+  $("leave").addEventListener("close", () => { if (answerLeave && !$("leave").open) answerLeave(false); });
   $("actions").addEventListener("submit", ev => {
     ev.preventDefault();
     const text = ev.target.querySelector("input").value;
@@ -674,7 +762,7 @@
   $("actions").addEventListener("keydown", ev => { if (ev.target.id === "fill" && ev.key === "Enter") tryFill(ev.target, true); });
 
   document.addEventListener("keydown", ev => {
-    if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.matches("input, select")) return;
+    if (ev.metaKey || ev.ctrlKey || ev.altKey || $("leave").open || ev.target.matches("input, select")) return;
     const choice = $("actions").querySelectorAll("[data-choice]:not(:disabled)")[+ev.key - 1];
     if (choice) choice.click();
   });
