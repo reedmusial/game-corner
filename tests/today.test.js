@@ -1,4 +1,4 @@
-// The top of the homepage: greeting, date, true or false, today's clue, element of the day. Then the note pad.
+// The top of the homepage: greeting, date, who built it, word of the day. Then the note pad.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -17,74 +17,42 @@ test("the greeting follows the time of day", t => {
   }
 });
 
-test("every fact is complete, and no statement is used twice", t => {
-  const { FACTS } = openHome(t, NOON).window;
-  for (const [statement, truth, why] of FACTS) {
-    assert.match(statement, /^[A-Z].*\.$/);
-    assert.equal(typeof truth, "boolean", statement);
-    assert.match(why, /^[A-Z].*\.$/, statement);
-  }
-  assert.equal(new Set(FACTS.map(f => f[0])).size, FACTS.length);
+test("says who built it", t => {
+  assert.equal(text(openHome(t, NOON).$("#home .by")), "Built by Reed");
 });
 
-test("answering true or false says whether it's right and why, and is kept for the day", t => {
-  for (const say of [true, false]) {
-    const page = openHome(t, NOON), [statement, truth, why] = page.window.FACTS[dayOf(NOON) % page.window.FACTS.length];
-    assert.equal(text(page.$("#fact")), statement);
-    assert.equal(text(page.$("#fact-answer")), "");
-    page.click(`#fact-choices [value="${say}"]`);
-    const answer = `${say === truth ? "Right" : "Not quite"}, it’s ${truth}. ${why}`;
-    assert.equal(text(page.$("#fact-answer")), answer);
-    assert.equal(page.$("#fact-choices").hidden, true);
-    assert.equal(page.document.activeElement, page.$("#fact-answer"), "the keyboard keeps its place");
-
-    const saved = { "wb.fact": page.saved("wb.fact") };
-    assert.equal(text(openHome(t, "2027-01-04T23:00:00", { saved }).$("#fact-answer")), answer, "later the same day");
-    const tomorrow = openHome(t, "2027-01-05T00:10:00", { saved });
-    assert.equal(tomorrow.$("#fact-choices").hidden, false);
-    assert.notEqual(text(tomorrow.$("#fact")), statement);
+test("every word has a kind, a meaning and an example that uses it, and none is listed twice", t => {
+  const { WORDS } = openHome(t, NOON).window;
+  for (const [word, kind, meaning, example] of WORDS) {
+    assert.match(word, /^[a-z]+$/);
+    assert.ok(["noun", "verb", "adjective", "adverb"].includes(kind), `${word}: ${kind}`);
+    assert.match(meaning, /^[A-Z].*\.$/, word);
+    assert.doesNotMatch(meaning, new RegExp(`\\b${word}\\b`, "i"), `${word} is explained with itself`);
+    assert.match(example, /^[A-Z].*[.?!]’?$/, word);
+    assert.match(example, new RegExp(`\\b${word}\\b`, "i"), `the example doesn't use ${word}`);
+    assert.doesNotMatch(example, /[“”]/, `${word}: the page adds the outer quotation marks`);
   }
+  assert.equal(new Set(WORDS.map(w => w[0])).size, WORDS.length);
 });
 
-test("shows the same clue Clue Corner does, and how far you've got", t => {
-  for (const now of ["2026-12-30T12:00:00", "2026-12-31T12:00:00", NOON, "2027-03-20T12:00:00"]) {
-    const home = openHome(t, now), game = openPage("games/clue-corner/index.html", { t, now });
-    assert.equal(text(home.$("#daily-clue")), text(game.$("#clue")), now);
-  }
-  const answer = openHome(t, NOON).window.CLUES[4].answer, state = saved => text(openHome(t, NOON, { saved: { "wb.clue.days": saved } }).$("#clue-state"));
-  assert.match(state({ 4: { a: answer, done: true } }), /^Solved/);
-  assert.match(state({ 4: { a: answer, done: false } }), /started/);
-  for (const other of [{}, null, 5, { 3: { a: answer, done: true } }, { 4: { a: "OTHER", done: true } }]) assert.match(state(other), /every day/, JSON.stringify(other));
-});
-
-test("the element of the day links to that element in the Periodic Table", t => {
+test("the word of the day comes with its meaning and an example, and changes each day", t => {
   const seen = new Set();
   for (let i = 1; i <= 9; i++) {
-    const page = openHome(t, `2027-01-0${i}T12:00:00`), [file, hash] = page.$("#element").getAttribute("href").split("#");
-    const table = openPage(file, { t, hash: "#" + hash, saved: { "wb.periodic.settings": { mode: "test", set: "noble" } } });
-    assert.equal(text(table.$("#prompt h2")), text(page.$("#element")));
-    assert.equal(table.$(".tile.selected").dataset.n, hash);
-    assert.ok(!table.$(".tile.selected").classList.contains("dim"), "its row is the one picked");
-    seen.add(hash);
+    const now = `2027-01-0${i}T12:00:00`, page = openHome(t, now), { WORDS } = page.window;
+    const [word, kind, meaning, example] = WORDS[dayOf(now) % WORDS.length];
+    assert.deepEqual(["#word", "#word-kind", "#word-meaning", "#word-example"].map(id => text(page.$(id))), [word, kind, meaning, `“${example}”`]);
+    assert.equal(text(openHome(t, `2027-01-0${i}T23:59:00`).$("#word")), word, "the same all day");
+    seen.add(word);
   }
   assert.equal(seen.size, 9, "a different one each day");
 });
 
 test("coming back after midnight shows the new day", t => {
-  const page = openHome(t, "2027-01-04T23:59:00"), before = text(page.$("#fact"));
+  const page = openHome(t, "2027-01-04T23:59:00"), before = text(page.$("#word"));
   page.tick(2 * 60e3);
   page.document.dispatchEvent(new page.window.Event("visibilitychange"));
   assert.equal(text(page.$("#today")), "Tuesday, January 5, 2027");
-  assert.notEqual(text(page.$("#fact")), before);
-});
-
-test("damaged or blocked storage doesn't stop the homepage", t => {
-  for (const options of [{ savedRaw: { "wb.fact": "{oops", "wb.clue.days": "{oops" } }, { saved: { "wb.fact": 5 } }, { storageBlocked: true }]) {
-    const page = openHome(t, NOON, options);
-    page.click("#fact-choices button");
-    assert.notEqual(text(page.$("#fact-answer")), "", JSON.stringify(options));
-    assert.deepEqual(page.errors, []);
-  }
+  assert.notEqual(text(page.$("#word")), before);
 });
 
 test("each game's small picture exists", t => {

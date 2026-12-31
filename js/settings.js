@@ -20,6 +20,10 @@
     pink: {
       name: "Light pink", bg: "#fff0f6", ink: "#56193b", accent: "#d41c70", corners: 16,
       families: { alkali: "#ef4b5f", alkaline: "#ff9a62", transition: "#ff8fc0", post: "#f2c23e", metalloid: "#4fc4a0", nonmetal: "#5fbdec", halogen: "#4a68ea", noble: "#c3a2f3", lanthanide: "#dc5fd0", actinide: "#a8437a" }
+    },
+    "dark-pink": {
+      name: "Dark pink", bg: "#2a1521", ink: "#fbe4ee", accent: "#f792bd", corners: 16,
+      families: { alkali: "#ff7f8e", alkaline: "#ffb07f", transition: "#f792bd", post: "#f0cf6d", metalloid: "#66d3af", nonmetal: "#7fc9ef", halogen: "#8c9dfa", noble: "#d5bffa", lanthanide: "#e387dc", actinide: "#c9739f" }
     }
   };
   const DEFAULT = "midnight";

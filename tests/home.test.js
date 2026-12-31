@@ -9,12 +9,17 @@ const BEST = "game-corner:best";
 const SNAKE = { id: "snake", title: "Snake", blurb: "Eat and grow." };
 const MAZE = { id: "maze", title: "Maze", blurb: "Find the way out." };
 const OWN_PAGE = { id: "chess", title: "Chess", blurb: "A classic.", page: "games/chess/index.html" };
-const ELSEWHERE = { id: "words", title: "Words", blurb: "Guess it.", url: "https://words.example.com/daily" };
+const ELSEWHERE = { id: "words", title: "Words", blurb: "Guess it.", url: "https://www.words.example.com/daily" };
+
+const SECTIONS = [{ id: "learning", title: "Learning" }, { id: "favorites", title: "Favorites", note: "By others." }];
 
 const openHome = (games, options) =>
-  openPage("index.html", { ...options, scripts: { "js/games.js": `window.GAMES = ${JSON.stringify(games)};` } });
+  openPage("index.html", { ...options, scripts: { "js/games.js": `window.SECTIONS = ${JSON.stringify(SECTIONS)}; window.GAMES = ${JSON.stringify(games)};` } });
 const cards = page => page.$$("#game-list a");
 const text = el => el.textContent.replace(/\s+/g, " ").trim();
+// What each section shows: its title, its note, and the titles of its games.
+const sectionsShown = page => page.$$("#game-list section").map(s =>
+  [text(s.querySelector("h2")), s.querySelector(".note") ? text(s.querySelector(".note")) : "", [...s.querySelectorAll("h3")].map(text)]);
 
 /* ---------- Games ---------- */
 
@@ -38,7 +43,6 @@ test("each game gets a card with its title and blurb, in list order", t => {
   [MAZE, SNAKE, OWN_PAGE].forEach((g, i) => {
     assert.ok(shown[i].includes(g.title) && shown[i].includes(g.blurb), shown[i]);
   });
-  assert.equal(page.$("#no-games").hidden, true);
   assert.equal(page.$("#view-play").hidden, true);
 });
 
@@ -50,10 +54,10 @@ test("a card opens the play screen, the game's own page, or another site in a ne
   assert.equal(chess.getAttribute("href"), "games/chess/index.html");
   for (const card of [snake, chess]) assert.equal(card.target, "");
 
-  assert.equal(words.href, "https://words.example.com/daily");
+  assert.equal(words.href, "https://www.words.example.com/daily");
   assert.equal(words.target, "_blank");
   assert.match(words.rel, /\bnoopener\b/);
-  assert.ok(text(words).includes("words.example.com"), "says which site it opens");
+  assert.ok(text(words).includes("Opens words.example.com in"), "says which site it opens, without the www");
 });
 
 test("text from the games list is shown as written, never run as HTML", t => {
@@ -78,10 +82,23 @@ test("shows today's date", t => {
   assert.equal(text(page.$("#today")), "Wednesday, March 4, 2026");
 });
 
-test("an empty games list says so", t => {
+test("the real sections hold the right games", t => {
+  assert.deepEqual(sectionsShown(openPage("index.html", { t })), [
+    ["Learning games", "", ["Periodic Table", "Area Codes", "Clue Corner", "Bone Atlas"]],
+    ["Games I love", "Made by other people.", ["Krillion", "Wordle", "The Mini", "Connections"]],
+    ["Tips and tricks", "Handy things to know in everyday life.", ["Name That Day"]]
+  ]);
+});
+
+test("each game goes in its own section, or the first one if its section isn't there", t => {
+  const page = openHome([{ ...SNAKE, section: "favorites" }, { ...MAZE, section: "learning" }, { ...OWN_PAGE, section: "typo" }, ELSEWHERE], { t });
+  assert.deepEqual(sectionsShown(page), [["Learning", "", ["Maze", "Chess", "Words"]], ["Favorites", "By others.", ["Snake"]]]);
+});
+
+test("a section with nothing in it says so", t => {
   const page = openHome([], { t });
   assert.equal(cards(page).length, 0);
-  assert.equal(page.$("#no-games").hidden, false);
+  assert.deepEqual(sectionsShown(page), [["Learning", "Coming soon.", []], ["Favorites", "By others. Coming soon.", []]]);
   assert.equal(page.$("#scores").hidden, true);
   assert.deepEqual(page.errors, []);
 });

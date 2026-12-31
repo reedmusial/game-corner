@@ -35,6 +35,12 @@
 }
 /* Light pink: white panels, so the pink reads as the background. */
 [data-theme="pink"] { --panel: color-mix(in srgb, #fff 72%, var(--bg)); }
+/* Dark pink: the same look on deep plum, with a softer glow that's easy on the eyes. */
+[data-theme="dark-pink"], .set-theme[data-pick="dark-pink"] {
+  --glow: color-mix(in srgb, var(--accent) 24%, transparent);
+  --grid: color-mix(in srgb, var(--accent) 6%, transparent);
+  --line: color-mix(in srgb, var(--accent) 30%, var(--bg));
+}
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -55,8 +61,8 @@ body {
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.1; text-wrap: balance; }
 
-/* Light pink: hearts where some of the grid lines cross. */
-[data-theme="pink"] body::before {
+/* Both pinks: hearts where some of the grid lines cross. */
+[data-theme$="pink"] body::before {
   --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cpath id='h' d='M48 55C38 47 40 40 44.500 40 46.500 40 48 42 48 43 48 42 49.500 40 51.500 40 56 40 58 47 48 55Z'/%3E%3Cpath d='M144 151C134 143 136 136 140.500 136 142.500 136 144 138 144 139 144 138 145.500 136 147.500 136 152 136 154 143 144 151Z'/%3E%3C/svg%3E");
   content: "";
   position: absolute;
@@ -96,12 +102,12 @@ button { touch-action: manipulation; }
   background-repeat: no-repeat;
 }
 /* Brackets need square corners, so the rounder themes get a plain frame instead. */
-[data-theme="midnight"] .frame, [data-theme="pink"] .frame {
+[data-theme="midnight"] .frame, [data-theme$="pink"] .frame {
   border: 1px solid var(--line);
   border-radius: min(var(--corners), 24px);
   background: var(--panel);
 }
-[data-theme="pink"] .frame {
+[data-theme$="pink"] .frame {
   border-width: 2px;
   box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 14%, transparent);
 }
@@ -154,7 +160,7 @@ input[type="text"], input[type="search"], select {
 
 .settings section { margin: 0 0 32px; }
 .settings h2 { margin-bottom: 14px; font-size: 19px; }
-.set-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.set-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 .set-theme {
   padding: 0;
   overflow: hidden;

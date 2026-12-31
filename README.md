@@ -8,9 +8,9 @@ A small website of browser games for learning things and taking a break. It's fr
 
 ## Every day
 
-The homepage has a new true or false question, cryptic clue and element each day.
+The homepage has a new vocabulary word each day.
 
-## Games
+## Learning games
 
 ### Periodic Table
 
@@ -51,13 +51,48 @@ Solve one cryptic clue a day. A cryptic clue gives you the answer twice: once as
 
 If cryptic clues are new to you, the page explains how they work and has an easy practice clue for each kind.
 
+### Bone Atlas
+
+Learn every bone in the body on a 3D skeleton you can turn, zoom and click. Study the whole body, or one part at a time. It's based on [Bone Atlas](https://samplesize1.com/tools/bone-atlas/) by SampleSize_1.
+
+| Mode | How it works |
+| --- | --- |
+| Explore | Click any bone to see its name and what it does, or search for one. |
+| Learn | Go through the bones one by one. The ones you miss come back a few questions later. |
+| Test | One try at each bone, against the clock. The skeleton shows how you did at the end. |
+
+Learn and Test can ask you to find a bone or to name it, and you can pick from four names or type your own. Start with the 60 names, where bones of the same kind share one, then try all 206 bones. X-ray and Peel help you reach the bones hidden inside others. A bone counts as known once you get it right twice in a row.
+
+## Games I love
+
+Games made by other people.
+
 ### Krillion
 
 A daily question game on its own website, [krillion.io](https://krillion.io/). Game Corner links to it.
 
+### Wordle, The Mini and Connections
+
+Three daily puzzles from The New York Times: [guess a five-letter word](https://www.nytimes.com/games/wordle/index.html), [solve a tiny crossword](https://www.nytimes.com/crosswords/game/mini) and [sort 16 words into four groups](https://www.nytimes.com/games/connections). Game Corner links to them. The Mini needs a New York Times subscription.
+
+## Tips and tricks
+
+Handy things to know in everyday life.
+
+### Name That Day
+
+Learn to find the weekday of any date from 1800 to 2199 in your head. Every month has a code from 0 to 6. Add the code, the day and a number for the year, take away 7s, and what's left is the weekday.
+
+| Mode | How it works |
+| --- | --- |
+| Learn | Six short steps, each with a few questions. |
+| Practice | Find the weekday of a date, with hints if you're stuck. Every answer shows how it adds up. |
+| Sprint | Answer as many as you can in 60 seconds. |
+| Any date | Pick a date, such as a birthday, and see how to work it out. |
+
 ## Make it yours
 
-Settings has three themes: Midnight, Cyber blue and Light pink. You can also change the colors, how round the corners are, the element colors and the sound.
+Settings has four themes: Midnight, Cyber blue, Light pink and Dark pink. You can also change the colors, how round the corners are, the element colors and the sound.
 
 ## Ideas
 
@@ -73,16 +108,16 @@ Download the project and open `index.html` in a browser. It's plain HTML, CSS an
 
 ## Add a game
 
-Add an entry to the list in `js/games.js`. The notes at the top of that file cover the three kinds: a link to another website, a game with its own page, or a game that uses the site's play screen and best scores.
+Add an entry to the list in `js/games.js`, and set its `section` to choose where it goes on the home page. The notes at the top of that file cover the three kinds: a link to another website, a game with its own page, or a game that uses the site's play screen and best scores.
 
 | To change | Edit |
 | --- | --- |
-| The list of games | `js/games.js` |
+| The sections and the list of games | `js/games.js` |
 | Themes and default colors | `js/settings.js` |
 | Fonts, buttons and panels | `css/base.css` |
 | The home page | `index.html` and `css/style.css` |
-| The true or false questions | `js/facts.js` |
-| What changes each day on the home page | `js/today.js` |
+| The words of the day | `js/words.js` |
+| The greeting, date and daily word on the home page | `js/today.js` |
 | Element facts and clues | `games/periodic-table/elements.js` |
 | The note pad | `js/ideas.js` |
 | How the periodic table plays | `games/periodic-table/app.js` |
@@ -92,10 +127,19 @@ Add an entry to the list in `js/games.js`. The notes at the top of that file cov
 | How the area codes game plays | `games/area-codes/app.js` |
 | The daily and practice clues | `games/clue-corner/clues.js` |
 | How Clue Corner plays | `games/clue-corner/app.js` |
+| The bones, their names and facts | `games/bone-atlas/bones.js` |
+| How the skeleton looks and moves | `games/bone-atlas/view.js` |
+| How Bone Atlas plays | `games/bone-atlas/app.js` |
+| The weekday trick and its codes | `games/name-that-day/trick.js` |
+| How Name That Day plays | `games/name-that-day/app.js` |
 
 ## Area code data
 
 The codes and the years they started come from the [North American Numbering Plan Administrator](https://nanpa.com/), as of December 2026. There's no official map of the borders, so they were worked out by placing each town with a phone exchange on the map and giving every spot to its nearest town. Town locations and state outlines are from the US Census Bureau and the US Geological Survey.
+
+## The skeleton
+
+The 3D skeleton in Bone Atlas is from [Z-Anatomy](https://github.com/Z-Anatomy/The-blend), based on [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html) © The Database Center for Life Science, and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The bone names and tips are from [Bone Atlas](https://github.com/SampleSize1/Anatomy-Atlas) by SampleSize_1, and it's drawn with [three.js](https://threejs.org/), both under the MIT license. The details are in `games/bone-atlas/CREDITS.md`.
 
 ## Fonts
 

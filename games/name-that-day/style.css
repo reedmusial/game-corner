@@ -1,0 +1,99 @@
+/* Colors, fonts and buttons come from css/base.css. */
+
+.page { max-width: 800px; margin-inline: auto; padding: 14px 20px 64px; }
+.offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.home { padding: 8px 0; text-decoration: none; }
+.home:hover { color: var(--accent); }
+h1 { margin-top: 18px; font-size: clamp(30px, 6vw, 44px); }
+h1 em { font-style: normal; color: var(--accent); }
+.lead { margin: 8px 0 20px; color: var(--muted); }
+
+/* A row of joined buttons with one switched on. */
+.seg { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: min(var(--corners), 14px); }
+.seg button { flex: 1 1 auto; min-height: 40px; padding: 2px 8px; border: 1px solid transparent; border-radius: min(var(--corners), 11px); background: none; color: var(--muted); font-weight: 600; line-height: 1.15; }
+.seg button:hover { color: var(--ink); }
+.seg [aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg)); color: var(--ink); }
+.ranges { margin-top: 14px; }
+.ranges button { font-size: 15px; }
+
+/* The six lessons */
+.steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.steps button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 9px; border: 1px solid var(--line); border-radius: min(var(--corners), 12px); background: none; font-size: 15px; font-weight: 600; line-height: 1.1; text-align: left; }
+.steps button:hover { border-color: var(--accent); }
+.steps b { color: var(--accent); font: 700 14px/1 var(--mono); }
+.steps [aria-current] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+.card { margin-top: 14px; padding: 26px 28px 28px; }
+.card h2 { margin-top: 4px; font-size: clamp(25px, 4.6vw, 34px); }
+.card h2:focus { outline: 0; }
+.card p { max-width: 60ch; margin-top: 14px; font-size: 18px; text-wrap: pretty; }
+.card .label { margin: 0; font-size: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.row:empty { margin: 0; }
+.codes { white-space: nowrap; font: 700 19px/1.4 var(--mono); color: var(--accent); }
+.worked { padding-left: 14px; border-left: 3px solid var(--accent); font-weight: 600; }
+
+/* Codes to learn */
+.week, .months { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.week.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.months { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 460px; }
+.week li, .months li { border: 1px solid var(--line); border-radius: min(var(--corners), 12px); background: var(--bg); text-align: center; }
+.week li { padding: 10px 2px 8px; font-size: 15px; color: var(--muted); }
+.week b { display: block; margin-bottom: 4px; font: 800 26px/1 var(--display); color: var(--ink); }
+.months li { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 14px; }
+.months b { font: 800 22px/1.1 var(--display); color: var(--accent); }
+
+/* Questions */
+.status { display: flex; justify-content: space-between; gap: 16px; }
+.progress { height: 4px; margin-top: 10px; border-radius: 2px; background: var(--tile); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.question .asking { margin-top: 22px; color: var(--muted); }
+.question h2 { font-size: clamp(32px, 7.4vw, 52px); }
+.answers { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 26px; }
+.answers.yesno { grid-template-columns: repeat(2, minmax(0, 150px)); }
+.answers button { min-height: 62px; padding: 6px 2px; border: 1px solid var(--line); border-radius: min(var(--corners), 14px); background: var(--bg); font-size: 16px; font-weight: 600; line-height: 1.2; }
+.answers.number button { font: 800 24px/1 var(--display); }
+.answers kbd { display: block; font: 400 12px/1.5 var(--mono); color: var(--muted); }
+.answers button:hover:not(:disabled) { border-color: var(--accent); }
+.answers button:disabled { cursor: default; }
+.answers .good { background: var(--right); border-color: var(--right); color: #fff; }
+.answers .bad { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+.answers :is(.good, .bad) kbd { color: #fff; }
+.verdict { font-weight: 600; }
+
+/* A date's numbers in a row */
+.sum { display: flex; flex-wrap: wrap; gap: 10px 8px; margin-top: 20px; }
+.part { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px; }
+.part:first-child { column-gap: 0; }
+.part i { grid-column: 1; font: 700 22px/1 var(--mono); color: var(--muted); }
+.part b { grid-column: 2; display: grid; place-items: center; min-width: 62px; height: 54px; padding: 0 8px; border: 1px solid var(--accent); border-radius: min(var(--corners), 12px); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); font: 800 25px/1 var(--display); }
+.part small { grid-column: 2; margin-top: 4px; font-size: 14px; text-align: center; color: var(--muted); }
+.part.closed b { border-color: var(--line); border-style: dashed; background: none; color: var(--muted); }
+.card .total { font-weight: 600; }
+
+/* Any date */
+.date { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-weight: 600; }
+.date input { min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: min(var(--corners), 20px); background: var(--bg); }
+.card .big { font-size: 22px; }
+.steps-used { margin: 18px 0 0; padding-left: 20px; }
+.steps-used li { margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .page { padding-inline: 14px; }
+  .card { padding: 20px 16px 22px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ranges { display: grid; grid-template-columns: 1fr 1fr; }
+  .answers.day { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .answers.day button { padding-inline: 0; font-size: 14.5px; }
+  .answers.number { gap: 5px; }
+  .week { gap: 4px; }
+  .week b { font-size: 21px; }
+  .sum { gap: 8px 5px; }
+  .part { column-gap: 5px; }
+  .part i { font-size: 17px; }
+  .part b { min-width: 44px; height: 46px; padding: 0 4px; font-size: 20px; }
+  .part small { font-size: 13px; }
+  .date input { font-size: 16px; }
+}

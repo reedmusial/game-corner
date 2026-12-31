@@ -12,7 +12,7 @@ const GAMES = [
 ];
 
 const openSite = options =>
-  openPage("index.html", { ...options, scripts: { "js/games.js": `window.GAMES = ${JSON.stringify(GAMES)};` } });
+  openPage("index.html", { ...options, scripts: { "js/games.js": `window.SECTIONS = [{ id: "learning", title: "Learning" }]; window.GAMES = ${JSON.stringify(GAMES)};` } });
 
 // Runs something that changes the address, and waits until the site has reacted to it.
 async function follow(page, move) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Game Corner</title>
-<meta name="claude:search" content="Game Corner is a small, simple website for picking a quick browser game. The homepage shows the site name, today's date, a little joystick you can drag, a daily true or false question, clue and element, and a row of games with pictures. Some games play on the site itself, such as Periodic Table, which teaches all 118 elements; others, such as Krillion, open their official website in a new tab. A settings page changes the theme (midnight, cyber blue or light pink), colors and style. Also known as a mini games site or game hub.">
+<meta name="claude:search" content="Game Corner is a small, simple website for picking a quick browser game. The homepage shows the site name, today's date, a little joystick you can drag, who built it, a vocabulary word that changes daily, and games with pictures, sorted into learning games, games the owner loves by other people, and tips and tricks for everyday life, such as Name That Day, which teaches a way to find the weekday of any date in your head. Some games play on the site itself, such as Periodic Table, which teaches all 118 elements; others, such as Krillion, open their official website in a new tab. A settings page changes the theme (midnight, cyber blue, light pink or dark pink), colors and style. Also known as a mini games site or game hub.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/base.css">
@@ -47,42 +47,26 @@
       </g>
     </svg>
 
-    <section class="fact">
-      <h2>True or false?</h2>
-      <p id="fact" class="read"></p>
-      <div id="fact-choices">
-        <button class="pill" value="true">True</button>
-        <button class="pill" value="false">False</button>
-      </div>
-      <p id="fact-answer" class="more" role="status" tabindex="-1"></p>
-    </section>
+    <p class="by">Built by Reed</p>
 
     <hr>
 
-    <section class="clue">
-      <h2>Today’s clue</h2>
-      <p class="read"><a id="daily-clue" href="games/clue-corner/index.html"></a></p>
-      <p id="clue-state" class="more"></p>
-    </section>
-    <section class="element">
-      <h2>Element of the day</h2>
-      <p class="read"><a id="element"></a></p>
-      <p id="element-about" class="more"></p>
+    <section class="word">
+      <h2>Word of the day</h2>
+      <p class="read"><span id="word"></span> <span id="word-kind"></span></p>
+      <p id="word-meaning"></p>
+      <p id="word-example" class="more"></p>
     </section>
   </div>
 
-  <section id="games">
-    <h2>Games</h2>
-    <div class="cards">
-      <div id="game-list"></div>
-      <button id="open-ideas" type="button">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M24 16v16M16 24h16"/></svg>
-        <b>Have an idea?</b>
-        <span id="idea-count"></span>
-      </button>
-    </div>
-    <p id="no-games" hidden>No games yet.</p>
-  </section>
+  <div id="games">
+    <div id="game-list"></div>
+    <button id="open-ideas" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M24 16v16M16 24h16"/></svg>
+      <b>Have an idea?</b>
+      <span id="idea-count"></span>
+    </button>
+  </div>
 
   <!-- Shown once a game played on this site has a best score. -->
   <section id="scores" hidden>
@@ -129,10 +113,7 @@
   <p id="play-help"></p>
 </main>
 
-<script src="games/periodic-table/elements.js"></script>
-<script src="games/clue-corner/clues.js"></script>
-<script src="games/clue-corner/wordplay.js"></script>
-<script src="js/facts.js"></script>
+<script src="js/words.js"></script>
 <script src="js/today.js"></script>
 <script src="js/games.js"></script>
 <script src="js/app.js"></script>

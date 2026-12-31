@@ -250,3 +250,12 @@ test("damaged progress doesn't stop the page from opening", t => {
     assert.deepEqual(page.errors.map(e => e.message), [], JSON.stringify(damaged));
   }
 });
+
+test("a link such as index.html#26 opens on that element, whatever was saved", t => {
+  for (const [n, name] of [[1, "Hydrogen"], [26, "Iron"], [92, "Uranium"]]) {
+    const page = openPage("games/periodic-table/index.html", { t, hash: `#${n}`, saved: { "wb.periodic.settings": { mode: "test", set: "noble" } } });
+    assert.equal(selected(page), name);
+    assert.equal(page.$(".tile.selected").dataset.n, String(n));
+    assert.ok(highlighted(page).includes(n), "its row is the one picked");
+  }
+});

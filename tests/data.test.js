@@ -12,7 +12,7 @@ function read(file, ...names) {
   return lists;
 }
 const [ELEMENTS, FAMILIES, SYMBOL_STORIES] = read("games/periodic-table/index.html", "ELEMENTS", "FAMILIES", "SYMBOL_STORIES");
-const [GAMES] = read("index.html", "GAMES");
+const [GAMES, SECTIONS] = read("index.html", "GAMES", "SECTIONS");
 
 const symbols = list => list.map(e => e.symbol).sort();
 const repeated = list => list.filter((item, i) => list.indexOf(item) !== i);
@@ -121,8 +121,10 @@ test("every game has an id, title and blurb, and no id is used twice", () => {
     assert.match(g.id, /^[a-z0-9-]+$/);
     assert.ok(g.title && g.title.trim(), `${g.id} has no title`);
     assert.ok(g.blurb && g.blurb.trim(), `${g.id} has no blurb`);
+    assert.ok(SECTIONS.some(s => s.id === g.section), `${g.id} isn't in a real section`);
   }
   assert.deepEqual(repeated(GAMES.map(g => g.id)), []);
+  assert.deepEqual(repeated(SECTIONS.map(s => s.id)), []);
 });
 
 test("every game opens a website or a file that exists, and its cover picture exists", () => {

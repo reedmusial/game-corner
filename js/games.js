@@ -1,10 +1,16 @@
 /*
-  The list of games on the site.
+  The sections of the homepage, and the list of games on the site.
+
+  SECTIONS are shown in this order. Each needs an id and a title; `note` is an optional line under the title.
+  A section with nothing in it says "Coming soon."
+
+  Every game's `section` is the id of the section it goes in. Inside a section, games keep the order of the list.
 
   To link to a game on another website, add an entry with its address. It opens in a new tab:
 
        {
          id: "some-game",               // lowercase letters, digits and hyphens
+         section: "favorites",
          title: "Some Game",
          blurb: "One line about it.",   // shown on the card
          url: "https://example.com/",
@@ -24,6 +30,7 @@
 
        {
          id: "my-game",
+         section: "learning",
          title: "My Game",
          blurb: "One line about it.",
          help: "How to play.",          // optional, shown under the game
@@ -43,9 +50,16 @@
          };
        });
 */
+window.SECTIONS = [
+  { id: "learning", title: "Learning games" },
+  { id: "favorites", title: "Games I love", note: "Made by other people." },
+  { id: "tips", title: "Tips and tricks", note: "Handy things to know in everyday life." }
+];
+
 window.GAMES = [
   {
     id: "periodic-table",
+    section: "learning",
     title: "Periodic Table",
     blurb: "Learn all 118 elements.",
     page: "games/periodic-table/index.html",
@@ -55,6 +69,7 @@ window.GAMES = [
   },
   {
     id: "area-codes",
+    section: "learning",
     title: "Area Codes",
     blurb: "Learn all 372 US area codes.",
     page: "games/area-codes/index.html",
@@ -64,6 +79,7 @@ window.GAMES = [
   },
   {
     id: "clue-corner",
+    section: "learning",
     title: "Clue Corner",
     blurb: "One cryptic clue a day.",
     page: "games/clue-corner/index.html",
@@ -72,12 +88,63 @@ window.GAMES = [
     icon: "images/clue-corner-icon.svg"
   },
   {
+    id: "bone-atlas",
+    section: "learning",
+    title: "Bone Atlas",
+    blurb: "Learn every bone on a 3D skeleton.",
+    page: "games/bone-atlas/index.html",
+    color: "#e2583e",
+    cover: "images/bone-atlas.svg",
+    icon: "images/bone-atlas-icon.svg"
+  },
+  {
     id: "krillion",
+    section: "favorites",
     title: "Krillion",
     blurb: "Rarer answers score more.",
     url: "https://krillion.io/",
     color: "#2f8ac2",
     cover: "images/krillion.svg",
     icon: "images/krillion-icon.svg"
+  },
+  {
+    id: "wordle",
+    section: "favorites",
+    title: "Wordle",
+    blurb: "Guess the word in six tries.",
+    url: "https://www.nytimes.com/games/wordle/index.html",
+    color: "#1c2029",
+    cover: "images/wordle.svg",
+    icon: "images/wordle-icon.svg"
+  },
+  {
+    id: "the-mini",
+    section: "favorites",
+    title: "The Mini",
+    blurb: "A tiny crossword for subscribers.",
+    url: "https://www.nytimes.com/crosswords/game/mini",
+    color: "#8dbcf0",
+    cover: "images/the-mini.svg",
+    icon: "images/the-mini-icon.svg"
+  },
+  {
+    id: "connections",
+    section: "favorites",
+    title: "Connections",
+    blurb: "Sort 16 words into four groups.",
+    url: "https://www.nytimes.com/games/connections",
+    color: "#fbfaf5",
+    cover: "images/connections.svg",
+    icon: "images/connections-icon.svg"
+  },
+  {
+    id: "name-that-day",
+    section: "tips",
+    title: "Name That Day",
+    blurb: "Find the weekday of any date.",
+    page: "games/name-that-day/index.html",
+    color: "#6b2548",
+    cover: "images/name-that-day.svg",
+    icon: "images/name-that-day-icon.svg"
   }
 ];

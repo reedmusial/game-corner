@@ -74,6 +74,24 @@ test("a saved theme that no longer exists falls back to a real one", async t => 
   assert.deepEqual(page.errors, []);
 });
 
+test("every theme can be picked, and its text and highlights stand out from its background", async t => {
+  const page = await openSettings(t), { look } = page.window.WB;
+  const light = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const picks = page.$$("[data-pick]").map(b => [b.dataset.pick, b.querySelector(".set-name").textContent]);
+  assert.deepEqual(picks, [["midnight", "Midnight"], ["blue", "Cyber blue"], ["pink", "Light pink"], ["dark-pink", "Dark pink"]]);
+  for (const [id] of picks) {
+    page.click(`[data-pick="${id}"]`);
+    const { bg, ink, accent, families } = look.current();
+    assert.equal(root(page).dataset.theme, id);
+    assert.ok(contrast(ink, bg) >= 7, `${id}: text`);
+    assert.ok(contrast(accent, bg) >= 4.5, `${id}: highlights`);
+    assert.equal(Object.keys(families).length, 10);
+    assert.equal(root(page).style.colorScheme, id === "pink" ? "light" : "dark");
+  }
+});
+
 test("each theme keeps its own changes", async t => {
   const page = await openSettings(t);
   const { look } = page.window.WB;

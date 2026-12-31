@@ -2,7 +2,7 @@
 {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const games = window.GAMES;
+  const games = window.GAMES, sections = window.SECTIONS;
   const siteName = document.title;
 
   /* ---------- Best scores (saved in this browser) ---------- */
@@ -21,9 +21,7 @@
 
   /* ---------- Homepage ---------- */
 
-  function renderHome() {
-    $("no-games").hidden = games.length > 0;
-    $("game-list").innerHTML = games.map(g => `
+  const card = g => `
       <a class="card" ${g.url ? `href="${esc(g.url)}" target="_blank" rel="noopener"` : `href="${esc(g.page || `#play-${g.id}`)}"`}>
         <span class="cover" style="--c:${esc(g.color || "#2456e6")}">
           ${g.cover ? `<img src="${esc(g.cover)}" alt="">` : esc(g.title[0])}
@@ -32,10 +30,23 @@
         <span class="info">
           <h3>${esc(g.title)}</h3>
           <span>${esc(g.blurb || "")}</span>
-          ${g.url ? `<small>Opens ${esc(new URL(g.url).hostname)} in a new tab</small>` : ""}
+          ${g.url ? `<small>Opens ${esc(new URL(g.url).hostname.replace(/^www\./, ""))} in a new tab</small>` : ""}
           ${g.id in best ? `<small>Your best: ${best[g.id].toLocaleString()}</small>` : ""}
         </span>
-      </a>`).join("");
+      </a>`;
+
+  function renderHome() {
+    $("game-list").innerHTML = sections.map(s => {
+      // A game whose section is missing or misspelled goes in the first one, so it can't disappear.
+      const list = games.filter(g => (sections.find(x => x.id === g.section) || sections[0]) === s);
+      const note = [s.note, list.length ? "" : "Coming soon."].filter(Boolean).join(" ");
+      return `
+    <section>
+      <h2>${esc(s.title)}</h2>
+      ${note ? `<p class="note">${esc(note)}</p>` : ""}
+      ${list.length ? `<div class="cards">${list.map(card).join("")}</div>` : ""}
+    </section>`;
+    }).join("");
 
     const scored = games.filter(g => g.id in best);
     $("scores").hidden = scored.length === 0;
