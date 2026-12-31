@@ -9,7 +9,11 @@
 
   const KEY = "game-corner:best";
   let best = {};
-  try { best = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* storage unavailable */ }
+  try {
+    // Only real scores, in case what's saved is damaged.
+    const saved = Object.entries(JSON.parse(localStorage.getItem(KEY)) || {});
+    best = Object.fromEntries(saved.filter(([, score]) => Number.isFinite(score)));
+  } catch { /* storage unavailable */ }
 
   function saveBest() {
     try { localStorage.setItem(KEY, JSON.stringify(best)); } catch { /* storage unavailable */ }
@@ -230,8 +234,9 @@
       grab = { id: e.pointerId, x: e.clientX / scale() - x, y: e.clientY / scale() - y };
     });
 
-    // Fires on release and also if the browser cancels the drag.
-    stick.addEventListener("lostpointercapture", () => {
+    // Fires on release and also if the browser cancels the drag. Another finger lifting doesn't count.
+    stick.addEventListener("lostpointercapture", e => {
+      if (e.pointerId !== grab?.id) return;
       grab = null;
       stick.classList.remove("held");
       if (calm.matches) { x = y = 0; draw(); return; }

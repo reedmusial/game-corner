@@ -6,18 +6,19 @@
 */
 window.WB = (() => {
   const PREFIX = "wb.";
-  const memory = {};   // used when the browser blocks storage; lasts until the page closes
+  let memory = {};   // values the browser wouldn't store (blocked or full); lasts until the page closes
 
   function get(key, fallback) {
+    if (key in memory) return memory[key];
     try {
       const raw = localStorage.getItem(PREFIX + key);
       if (raw !== null) return JSON.parse(raw);
     } catch (e) { /* blocked or damaged: fall through */ }
-    return key in memory ? memory[key] : fallback;
+    return fallback;
   }
 
   function set(key, value) {
-    try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); }
+    try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); delete memory[key]; }
     catch (e) { memory[key] = value; }
   }
 
@@ -26,8 +27,10 @@ window.WB = (() => {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key.startsWith(PREFIX)) data[key] = JSON.parse(localStorage.getItem(key));
+      if (!key.startsWith(PREFIX)) continue;
+      try { data[key] = JSON.parse(localStorage.getItem(key)); } catch (e) { /* damaged: leave it out */ }
     }
+    for (const key in memory) data[PREFIX + key] = memory[key];
     return JSON.stringify({ app: "workbench", savedAt: new Date().toISOString(), data }, null, 2);
   }
 
@@ -36,6 +39,7 @@ window.WB = (() => {
     const backup = JSON.parse(text);
     if (backup.app !== "workbench" || !backup.data || typeof backup.data !== "object") throw new Error("Not a backup file");
     Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => localStorage.removeItem(k));
+    memory = {};
     for (const [key, value] of Object.entries(backup.data)) {
       if (key.startsWith(PREFIX)) localStorage.setItem(key, JSON.stringify(value));
     }
