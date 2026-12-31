@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodic Table · Game Corner</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../js/store.js"></script>
+<script src="elements.js"></script>
+<script src="../../js/settings.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="label home" href="../../index.html">← Game Corner</a>
+    <h1>Periodic <em>Table</em></h1>
+  </header>
+
+  <section class="left card" id="left" aria-label="Sets">
+    <div class="seg" role="group" aria-label="Kinds of set" id="lists"></div>
+    <div class="sets" id="sets"></div>
+  </section>
+
+  <main class="middle">
+    <section class="prompt frame" id="prompt" aria-label="Question"></section>
+    <div class="chart frame">
+      <div class="scroller" id="scroller">
+        <div class="board" id="board" role="group" aria-label="Periodic table. Use the arrow keys to move between elements.">
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+    <div class="actions" id="actions"></div>
+  </main>
+
+  <aside class="right" aria-label="Options">
+    <dl class="stats" id="stats"></dl>
+    <div class="controls card" id="controls">
+      <div id="modes"></div>
+      <div class="setup" id="setup"></div>
+      <div class="foot">
+        <button class="btn quiet" id="restart">Restart</button>
+        <button class="btn quiet" data-open-settings aria-expanded="false">Settings</button>
+      </div>
+    </div>
+  </aside>
+
+  <p class="offscreen" role="status" id="say"></p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -12,7 +12,12 @@
          cover: "images/some-game.svg"  // optional, card picture
        }
 
-  To add a game that plays on this site:
+  To add a game that has its own page on this site, make games/some-game/index.html and use `page`
+  instead of `url`. It opens in the same tab:
+
+       page: "games/some-game/index.html"
+
+  To add a game that uses this site's play screen:
 
   1. Add an entry to the list below:
 
@@ -38,6 +43,14 @@
        });
 */
 window.GAMES = [
+  {
+    id: "periodic-table",
+    title: "Periodic Table",
+    blurb: "Learn all 118 elements. Five ways to play, from flash cards to a 60-second sprint.",
+    page: "games/periodic-table/index.html",
+    color: "var(--panel)",
+    cover: "images/periodic-table.svg"
+  },
   {
     id: "krillion",
     title: "Krillion",

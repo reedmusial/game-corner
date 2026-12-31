@@ -1,0 +1,193 @@
+/* Shared by every page: fonts, colors, buttons and the settings controls.
+   --bg, --ink, --accent, --on-accent and --corners are set by js/settings.js. */
+
+@font-face { font-family: "Barlow Semi"; font-weight: 500; font-display: swap; src: url("../fonts/barlow-500.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi"; font-weight: 600; font-display: swap; src: url("../fonts/barlow-600.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi"; font-weight: 700; font-display: swap; src: url("../fonts/barlow-700.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 800; font-display: swap; src: url("../fonts/montserrat-800.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("../fonts/jetbrains-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; font-display: swap; src: url("../fonts/jetbrains-mono-700.woff2") format("woff2"); }
+
+:root {
+  --display: "Montserrat", "Avenir Next", "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --right: #23824a;
+  --wrong: #c23030;
+}
+/* Mixed again inside .set-theme, so each theme's preview shows its own colors. */
+:root, .set-theme {
+  --glow: color-mix(in srgb, var(--accent) 40%, transparent);
+  --grid: color-mix(in srgb, var(--accent) 9%, transparent);
+  --panel: color-mix(in srgb, var(--accent) 7%, color-mix(in srgb, var(--ink) 3%, var(--bg)));
+  --tile: color-mix(in srgb, var(--ink) 15%, var(--bg));
+  --line: color-mix(in srgb, var(--accent) 34%, var(--bg));
+  --muted: color-mix(in srgb, var(--ink) 74%, var(--bg));
+}
+/* Light pink: white panels, so the pink reads as the background. */
+[data-theme="pink"] { --panel: color-mix(in srgb, #fff 72%, var(--bg)); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--bg);
+  color: var(--ink);
+  font: 500 17px/1.45 "Barlow Semi", "Avenir Next", "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+
+/* Light pink: hearts where some of the grid lines cross. */
+[data-theme="pink"] body::before {
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cpath id='h' d='M48 55C38 47 40 40 44.500 40 46.500 40 48 42 48 43 48 42 49.500 40 51.500 40 56 40 58 47 48 55Z'/%3E%3Cpath d='M144 151C134 143 136 136 140.500 136 142.500 136 144 138 144 139 144 138 145.500 136 147.500 136 152 136 154 143 144 151Z'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg));
+  -webkit-mask: var(--heart) 0 0 / 192px 192px;
+  mask: var(--heart) 0 0 / 192px 192px;
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button, select, input[type="color"], input[type="range"], input[type="checkbox"] { cursor: pointer; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Small readout text: labels, counters, buttons. */
+.label { font: 400 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* A HUD panel: a thin frame with bright corner brackets. */
+.frame {
+  --arm: 14px;
+  --edge: var(--accent);
+  background:
+    linear-gradient(var(--edge) 0 0) 0 0 / var(--arm) 2px,
+    linear-gradient(var(--edge) 0 0) 0 0 / 2px var(--arm),
+    linear-gradient(var(--edge) 0 0) 100% 0 / var(--arm) 2px,
+    linear-gradient(var(--edge) 0 0) 100% 0 / 2px var(--arm),
+    linear-gradient(var(--edge) 0 0) 0 100% / var(--arm) 2px,
+    linear-gradient(var(--edge) 0 0) 0 100% / 2px var(--arm),
+    linear-gradient(var(--edge) 0 0) 100% 100% / var(--arm) 2px,
+    linear-gradient(var(--edge) 0 0) 100% 100% / 2px var(--arm),
+    linear-gradient(var(--line) 0 0) 0 0 / 100% 1px,
+    linear-gradient(var(--line) 0 0) 0 100% / 100% 1px,
+    linear-gradient(var(--line) 0 0) 0 0 / 1px 100%,
+    linear-gradient(var(--line) 0 0) 100% 0 / 1px 100%,
+    var(--panel);
+  background-repeat: no-repeat;
+}
+/* Brackets need square corners; light pink gets a soft rounded frame instead. */
+[data-theme="pink"] .frame {
+  border: 2px solid var(--line);
+  border-radius: min(var(--corners), 24px);
+  background: var(--panel);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.btn {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid var(--accent);
+  border-radius: min(var(--corners), 20px);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 13px/1.3 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn:hover { box-shadow: 0 0 18px var(--glow); }
+.btn.quiet { background: transparent; border-color: var(--line); color: var(--ink); font-weight: 400; }
+.btn.quiet:hover { border-color: var(--accent); }
+.btn.quiet[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+
+input[type="text"], input[type="search"], select {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: min(var(--corners), 20px);
+  background: var(--panel);
+}
+::placeholder { color: var(--muted); opacity: 1; }
+
+/* ---------- settings: the page and the side panel ---------- */
+
+.settings section { margin: 0 0 32px; }
+.settings h2 { margin-bottom: 14px; font-size: 19px; }
+.set-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; }
+.set-theme {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: min(var(--corners), 20px);
+  background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px, var(--bg);
+  color: var(--ink);
+  text-align: left;
+}
+.set-theme:hover { box-shadow: 0 0 22px var(--glow); }
+.set-theme[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 3px; }
+.set-preview { display: flex; align-items: flex-end; gap: 7px; padding: 26px 18px 20px; }
+.set-preview b { margin-right: auto; font: 800 40px/.8 var(--display); color: var(--accent); text-shadow: 0 0 22px var(--glow); }
+.set-preview u { width: 26px; height: 26px; border: 1px solid var(--c); border-radius: min(var(--corners), 9px); background: color-mix(in srgb, var(--c) 30%, var(--bg)); }
+.set-name { display: flex; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--line); font-weight: 600; }
+.set-theme[aria-pressed="true"] .set-name::after { content: "On"; font: 700 12px/2 var(--mono); color: var(--accent); }
+
+.set-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 8px 24px; }
+.set-color, .set-line { display: flex; align-items: center; gap: 12px; min-height: 38px; }
+.set-color input { flex: none; width: 46px; height: 32px; padding: 0; border: 1px solid var(--line); background: none; }
+.set-line { max-width: 420px; margin-top: 8px; }
+.set-line input { accent-color: var(--accent); }
+.set-line input[type="range"] { flex: 1; min-width: 0; }
+.set-line input[type="checkbox"] { width: 20px; height: 20px; }
+.settings [data-reset] { margin-top: 14px; }
+.set-note { max-width: 62ch; color: var(--muted); }
+.set-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.sample {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+  border: 1px solid var(--c); border-radius: min(var(--corners), 50%);
+  background: color-mix(in srgb, var(--c) 20%, var(--bg));
+  font: 800 14px/1 var(--display);
+}
+[data-tiles="solid"] .sample { background: var(--c); color: var(--t); }
+
+.set-panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 10;
+  width: min(340px, 100vw);
+  padding: 18px 20px 32px;
+  overflow-y: auto;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  box-shadow: 0 0 40px rgb(0 0 0 / .25);
+}
+.set-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.set-head h1 { font-size: 24px; }
+.set-panel .settings h2 { font-size: 16px; }
+.set-panel .set-colors { gap: 4px; }
+
+@media (min-width: 1001px) {
+  /* The page makes room, so you can watch the colors change. */
+  .with-panel body { padding-right: 340px; }
+}
+@media (max-width: 600px) {
+  /* A sheet on phones, so the game stays visible above it while colors change. */
+  .set-panel { inset: auto 0 0 0; width: auto; max-height: 60vh; border-left: 0; border-top: 1px solid var(--line); }
+  input[type="text"], input[type="search"], select { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
