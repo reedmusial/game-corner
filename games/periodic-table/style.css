@@ -3,6 +3,7 @@
 
 .page {
   --gap: 4px;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' d='M0 0H14V14H0ZM5.700 10.800L11.600 4.600 10.200 3.200 5.700 8 3.700 6 2.300 7.400Z'/%3E%3C/svg%3E") center / 100% 100%;
   display: grid;
   grid-template: auto minmax(0, 1fr) / 250px minmax(0, 1fr) 292px;
   grid-template-areas: "top middle right" "left middle right";
@@ -34,12 +35,25 @@
   white-space: nowrap;
 }
 .seg button:hover { color: var(--ink); }
+/* Several can be on at once, so these are boxes to check instead of one joined row. */
+.seg.many { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0; border: 0; background: none; }
+.seg.many button { display: flex; align-items: center; gap: 8px; padding-inline: 9px; border-color: var(--line); }
+.seg.many button::before { content: ""; flex: none; width: 14px; height: 14px; border: 1px solid var(--muted); border-radius: min(var(--corners), 4px); }
+.seg.many [aria-pressed="true"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  -webkit-mask: var(--check); mask: var(--check);
+}
+.hint { margin-top: 6px; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.hint:empty { display: none; }
 .seg [aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg)); color: var(--ink); }
 
 /* ---------- left ---------- */
 
 .left { grid-area: left; align-self: start; max-height: 100%; padding: 12px; overflow-y: auto; }
-.sets { display: grid; gap: 2px; margin-top: 10px; }
+.tally { margin: 10px 9px 0; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.tally b { font-weight: 600; color: var(--ink); }
+.sets { position: relative; display: grid; gap: 2px; margin-top: 8px; }
 .set {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -72,7 +86,8 @@
 
 /* ---------- middle ---------- */
 
-.middle { grid-area: middle; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+.middle { grid-area: middle; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.prompt:focus { outline: none; }
 
 .prompt { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 18px; align-items: center; min-height: 116px; padding: 14px 20px 14px 16px; }
 .badge {
@@ -86,11 +101,11 @@
 .prompt h2 { margin-top: 3px; font-size: 33px; overflow-wrap: anywhere; }
 .sub { margin-top: 3px; color: var(--muted); }
 .clue { margin-top: 5px; font-size: 18px; line-height: 1.3; text-wrap: pretty; }
-.meta { display: flex; gap: 22px; }
+.meta { display: flex; align-items: center; gap: 22px; }
 .num { margin-top: 3px; font: 400 19px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .num b { color: var(--accent); }
 
-.chart { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; padding: 16px; }
+.chart { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; padding: 16px; }
 .scroller { container-type: inline-size; width: min(100%, calc((100vh - 324px) * 1.98)); }
 .note { display: grid; place-items: center; align-content: center; min-height: 52px; max-width: 78ch; padding-top: 6px; line-height: 1.35; text-align: center; text-wrap: balance; }
 .note:has(b) { display: block; }
@@ -102,19 +117,23 @@
 }
 .tile {
   position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: center;
   aspect-ratio: 1;
   min-width: 0;
-  padding: 0;
+  padding: 2px 0 0;
   border: 1px solid var(--c);
   border-radius: min(var(--corners) * .7, 50%);
-  background: color-mix(in srgb, var(--c) 20%, var(--bg));
+  background: color-mix(in srgb, var(--c) 28%, var(--bg));
   color: var(--ink);
   line-height: 1;
 }
 [data-tiles="solid"] .tile { background: var(--c); color: var(--t); }
 .tile b { font: 800 clamp(14px, 1.8cqw, 25px)/1 var(--display); }
-.tile small { position: absolute; top: 8%; left: 9%; font: 400 clamp(8px, .8cqw, 11px)/1 var(--mono); }
-.tile:hover { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); z-index: 1; }
+.tile small { justify-self: start; margin-left: 3px; font: 400 11px/1 var(--mono); }
+.still .tile { cursor: default; }
+.board:not(.still) .tile:hover { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); z-index: 1; }
 .tile:focus-visible { z-index: 2; }
 
 /* Not answered yet: an unlit tile. It lights up once you get it. */
@@ -123,7 +142,10 @@
   border-color: color-mix(in srgb, var(--c) 48%, var(--bg));
   color: var(--muted);
 }
-.tile.dim { opacity: .22; }
+/* Outside the chosen set: quieter, but still easy to read. */
+.tile.dim { background: color-mix(in srgb, var(--c) 6%, var(--bg)); border-color: color-mix(in srgb, var(--c) 34%, var(--bg)); color: var(--muted); }
+[data-tiles="solid"] .tile.dim { background: color-mix(in srgb, var(--c) 28%, var(--bg)); color: var(--ink); }
+.tile.blank.dim, [data-tiles="solid"] .tile.blank.dim { background: color-mix(in srgb, var(--c) 4%, var(--bg)); border-color: color-mix(in srgb, var(--c) 22%, var(--bg)); }
 .tile.lit { animation: light .5s ease-out; }
 @keyframes light { from { box-shadow: 0 0 30px 6px var(--c); filter: brightness(1.7); } }
 
@@ -132,6 +154,7 @@
 @keyframes ask { to { box-shadow: 0 0 4px var(--glow); } }
 .tile.good { outline: 3px solid var(--right); outline-offset: 1px; z-index: 2; }
 .tile.bad { outline: 3px solid var(--wrong); outline-offset: 1px; z-index: 2; }
+.tile.bad.selected { outline-color: var(--accent); }
 .tile.good::after, .tile.bad::after {
   position: absolute; right: -5px; top: -7px;
   width: 18px; height: 18px; border-radius: 50%;
@@ -141,7 +164,7 @@
 .tile.bad::after { content: "×"; background: var(--wrong); }
 
 /* Marks where the two bottom rows belong. */
-.span { display: grid; place-items: center; aspect-ratio: 1; font: 400 clamp(8px, .85cqw, 11px)/1.2 var(--mono); color: var(--muted); border: 1px dashed var(--line); border-radius: min(var(--corners) * .7, 50%); }
+.span { display: grid; place-items: center; aspect-ratio: 1; font-size: 11px; line-height: 1.1; color: var(--muted); border: 1px dashed var(--line); border-radius: min(var(--corners) * .7, 50%); }
 
 /* The key sits in the gap at the top of the table. */
 .legend {
@@ -195,7 +218,19 @@
 .foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 16px; }
 .foot .btn { min-height: 38px; padding: 4px 8px; }
 
+/* ---------- the "End this round?" question ---------- */
+
+.leave { width: min(400px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--accent); border-radius: min(var(--corners), 24px); background: var(--panel); color: var(--ink); }
+.leave::backdrop { background: color-mix(in srgb, var(--bg) 78%, transparent); }
+.leave p { margin: 10px 0 18px; }
+.leave-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
 @media (min-width: 1101px) {
+  /* In a quiz the explanation comes before the table, right under the answers. */
+  .quiz .chart { grid-template-rows: auto minmax(0, 1fr); }
+  .quiz .note { order: -1; padding: 0 0 6px; }
+  /* In a short window the tiles are too small for a readable number. */
+  @container (max-width: 640px) { .tile small { display: none; } .tile { grid-template-rows: 1fr; padding: 0; } }
   /* The settings panel opens over the right column, so the table stays in full view. */
   .with-panel body { padding-right: 0; }
   .set-panel { width: 322px; }
@@ -209,6 +244,7 @@
 }
 @media (min-width: 1101px) and (max-height: 740px) {
   .setup { gap: 10px; margin-top: 10px; }
+  .sets { gap: 0; }
   .set { padding-block: 5px 6px; }
 }
 
@@ -218,19 +254,23 @@
   .page { display: flex; flex-direction: column; height: auto; padding: 12px 14px 28px; }
   .middle, .right, .controls { display: contents; }
   #modes { order: 1; }
-  .prompt { order: 2; }
-  .actions { order: 3; }
-  .chart { order: 4; display: flex; flex-direction: column-reverse; align-items: stretch; padding: 14px; }
+  /* The sets are a strip that scrolls sideways, so Start stays on the first screen. */
+  .left { order: 2; align-self: stretch; max-height: none; padding: 10px; overflow: visible; }
+  .tally br { display: none; }
+  .tally b::after { content: ". "; white-space: pre; }
+  .sets { grid-auto-flow: column; grid-auto-columns: minmax(max-content, 118px); overflow-x: auto; padding-bottom: 6px; }
+  .set { white-space: nowrap; }
+  .prompt { order: 3; }
+  .actions { order: 4; }
+  .chart { order: 5; flex: none; display: flex; flex-direction: column-reverse; align-items: stretch; padding: 14px; }
   .note { align-self: center; min-height: 0; padding: 0 0 10px; }
   .note:empty { display: none; }
-  .stats { order: 5; }
-  .setup { order: 6; margin: 0; }
-  .left { order: 7; align-self: stretch; }
+  .stats { order: 6; }
+  .setup { order: 7; margin: 0; }
   .foot { order: 8; margin: 0; }
   .scroller { width: auto; overflow-x: auto; padding: 6px 4px 10px; }
   .board { min-width: 800px; }
   .tile b { font-size: 18px; }
-  .tile small { font-size: 9px; }
   .seg button { min-height: 40px; }
 }
 @media (max-width: 600px) {

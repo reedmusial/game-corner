@@ -20,12 +20,13 @@
 
   <section class="left card" id="left" aria-label="Sets">
     <div class="seg" role="group" aria-label="Kinds of set" id="lists"></div>
+    <p class="tally" id="tally"></p>
     <div class="sets" id="sets"></div>
   </section>
 
   <main class="middle">
-    <section class="prompt frame" id="prompt" aria-label="Question"></section>
-    <div class="chart frame">
+    <section class="prompt frame" id="prompt" aria-label="Question" tabindex="-1"></section>
+    <div class="chart frame" id="chart">
       <div class="scroller" id="scroller">
         <div class="board" id="board" role="group" aria-label="Periodic table. Use the arrow keys to move between elements.">
           <div class="legend" id="legend"></div>
@@ -49,6 +50,14 @@
   </aside>
 
   <p class="offscreen" role="status" id="say"></p>
+  <dialog class="leave" id="leave" aria-labelledby="leave-title">
+    <h2 id="leave-title">End this round?</h2>
+    <p id="leave-text"></p>
+    <div class="leave-buttons">
+      <button class="btn quiet" value="end">End round</button>
+      <button class="btn" value="keep" autofocus>Keep playing</button>
+    </div>
+  </dialog>
 </div>
 <script src="app.js"></script>
 </body>
