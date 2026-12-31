@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clue Corner · Game Corner</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../js/store.js"></script>
+<script src="../../js/settings.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="label home" href="../../index.html">← Game Corner</a>
+    <nav aria-label="On this page">
+      <a href="#how">Help</a>
+      <a href="#past">Past clues</a>
+    </nav>
+    <button class="btn quiet" data-open-settings aria-expanded="false">Settings</button>
+  </header>
+
+  <main>
+    <section class="game" aria-label="The clue">
+      <h1 class="offscreen">Clue Corner</h1>
+      <!-- CLUE across and CORNER down, sharing the C. -->
+      <div class="corner" aria-hidden="true"><b>C</b><b>L</b><b>U</b><b>E</b><b>O</b><b>R</b><b>N</b><b>E</b><b>R</b></div>
+
+      <div class="info">
+        <p id="which"></p>
+        <a id="to-today" href="#today" hidden>Today’s clue</a>
+        <p id="score" class="score"></p>
+      </div>
+
+      <div class="words"><h2 id="clue" class="clue" tabindex="-1"></h2></div>
+
+      <div class="answer">
+        <!-- Lets screen readers and phone keyboards type the answer. The boxes below show it. -->
+        <input id="typing" class="offscreen" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div id="boxes" class="boxes" aria-hidden="true"></div>
+      </div>
+      <p id="message" class="message" role="status"></p>
+
+      <div id="play">
+        <div id="hints" class="hints" role="group" aria-label="Hints. Each one adds 1 to your score."></div>
+        <div id="keys" class="keys" role="group" aria-label="Keyboard"></div>
+      </div>
+      <div id="result" class="result" hidden></div>
+    </section>
+
+    <section id="how" class="more">
+      <h2>How cryptic clues work</h2>
+      <p>A cryptic clue tells you the answer twice. One end of it is a plain definition. The rest is wordplay: a little recipe for building the same answer out of other words.</p>
+      <div class="example">
+        <p class="clue"><span class="part def on">Animal</span> on a <span class="part ind on">rocky</span> <span class="part fod on">shore</span>&nbsp;<span class="count">(5)</span></p>
+        <dl>
+          <div><dt><i class="swatch def"></i>Definition</dt><dd>Means the same as the answer. It’s always at the start or the end.</dd></div>
+          <div><dt><i class="swatch ind"></i>Indicator</dt><dd>Tells you what to do. Rocky things move around, so mix up the letters.</dd></div>
+          <div><dt><i class="swatch fod"></i>Fodder</dt><dd>What you do it to. Mix up SHORE and you get HORSE, an animal.</dd></div>
+        </dl>
+      </div>
+      <p>The number in brackets is how many letters the answer has. Each hint or letter you take adds 1 to your score, and a low score is good. Try to finish at par or under. Wrong guesses are free.</p>
+
+      <h3>Practice each kind</h3>
+      <ul id="kinds" class="kinds"></ul>
+    </section>
+
+    <section id="past" class="more">
+      <h2>Past clues</h2>
+      <p id="no-past" hidden>Today’s clue moves here tomorrow. Until then, the practice clues above are always open.</p>
+      <ol id="days" class="days"></ol>
+      <button id="all-days" class="btn quiet" type="button" hidden></button>
+    </section>
+
+    <section id="record" class="more" hidden>
+      <h2>Your record</h2>
+      <dl id="stats" class="stats"></dl>
+    </section>
+  </main>
+</div>
+<script src="clues.js"></script>
+<script src="wordplay.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
