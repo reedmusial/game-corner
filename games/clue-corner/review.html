@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Every clue with its answer, for whoever writes them. Nothing on the site links here. -->
+<meta name="robots" content="noindex">
+<title>Clue review · Game Corner</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../js/store.js"></script>
+<script src="../../js/settings.js"></script>
+</head>
+<body>
+<main class="review">
+  <a class="label home" href="index.html">← Clue Corner</a>
+  <h1>Clue review</h1>
+  <p>Every clue, with its answer. The letters are checked for you. What needs a person is whether each clue makes sense, plays fair and is fun.</p>
+  <div class="legend">
+    <span><i class="swatch def"></i>Definition</span><span><i class="swatch ind"></i>Indicator</span><span><i class="swatch fod"></i>Fodder</span>
+  </div>
+  <p id="summary"></p>
+  <h2>Daily</h2>
+  <ol id="daily"></ol>
+  <h2>Practice</h2>
+  <ol id="practice"></ol>
+</main>
+<script src="clues.js"></script>
+<script src="wordplay.js"></script>
+<script src="check.js"></script>
+<script>
+  {
+    const $ = id => document.getElementById(id);
+    const escape = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const all = [...CLUES, ...PRACTICE], wrong = ClueCheck.listProblems();
+    const row = (clue, when) => {
+      const problems = ClueCheck.problems(clue);
+      wrong.push(...problems.map(p => `${clue.answer}: ${p}`));
+      return `<li>
+        <time>${when}</time>
+        <p class="clue">${Wordplay.parse(clue.clue).map(p => p.role ? `<span class="part ${p.role} on">${escape(p.text)}</span>` : escape(p.text)).join("")}&nbsp;<span class="count">(${clue.answer.length})</span></p>
+        <p><b>${escape(clue.answer)}</b>, ${CLUE_TYPES[clue.type]?.name.toLowerCase() || "unknown type"}. ${escape(clue.why || "")}</p>
+        ${problems.map(p => `<p class="bad">Problem: ${escape(p)}</p>`).join("")}</li>`;
+    };
+    $("daily").innerHTML = CLUES.map((c, i) => row(c, `Clue ${i + 1}, first out ${new Date(Date.parse(FIRST_DAY) + i * 864e5).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}`)).join("");
+    $("practice").innerHTML = PRACTICE.map(c => row(c, "Always open")).join("");
+    $("summary").innerHTML = wrong.length ? `<span class="bad">${wrong.map(escape).join("<br>")}</span>` : `All ${all.length} check out.`;
+  }
+</script>
+</body>
+</html>

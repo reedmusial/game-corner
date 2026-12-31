@@ -1,0 +1,250 @@
+/* Colors, fonts and buttons come from css/base.css. The three colors below mark the parts of a clue.
+   Each part also has its own shape (band, dashes, box), so nothing depends on telling colors apart. */
+
+:root {
+  --def: #ffc857;
+  /* for a light background, then a dark one; js/settings.js sets which applies */
+  --ind: light-dark(#6a46d4, #c9a7ff);
+  --fod: light-dark(#0a7d5a, #5fe0b0);
+  --good: #1f7a45;
+}
+
+.page { max-width: 980px; margin-inline: auto; padding: 14px 20px 72px; }
+.offscreen { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+
+.top { display: flex; align-items: center; gap: 8px 22px; }
+.top nav { display: flex; gap: 22px; margin-left: auto; }
+.top a { padding: 8px 0; text-decoration: none; }
+.top a:hover { color: var(--accent); }
+.home { white-space: nowrap; }
+
+/* ---------- the game: a crossword corner with the clue inside it ---------- */
+
+.game {
+  --cell: 54px;
+  --gap: 5px;
+  --inset: calc(var(--cell) + 38px);
+  position: relative;
+  margin-top: 26px;
+  padding-left: var(--inset);
+}
+.corner {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  grid: repeat(6, var(--cell)) / repeat(4, var(--cell));
+  gap: var(--gap);
+  pointer-events: none;
+}
+.corner b {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: min(var(--corners), 12px);
+  background: var(--panel);
+  font: 800 calc(var(--cell) * .5)/1 var(--display);
+}
+.corner b:nth-child(-n+4) { grid-row: 1; grid-column: auto; }
+.corner b:first-child { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  min-height: var(--cell);
+  margin-left: calc(3 * (var(--cell) + var(--gap)) - 12px);
+  font-weight: 600;
+}
+.info a { color: var(--accent); }
+.score { margin-left: auto; font-variant-numeric: tabular-nums; }
+.score b { font: 800 24px/1 var(--display); }
+.score span { margin-left: 14px; color: var(--muted); }
+
+.words { display: grid; align-items: center; min-height: 156px; padding: 26px 0 22px; }
+.clue { font: 600 clamp(27px, 5vw, 50px)/1.32 "Barlow Semi", "Avenir Next", "Segoe UI", sans-serif; letter-spacing: -.005em; word-spacing: .07em; text-wrap: balance; }
+.clue:focus { outline: 0; }
+.clue .count { color: var(--muted); font-weight: 500; white-space: nowrap; }
+
+/* The marks a hint draws on the clue. None of them move the words. */
+.part { margin-inline: -.06em; padding-inline: .06em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.part.def.on { background: linear-gradient(var(--def) 0 0) no-repeat 0 0 / 100% 100%; color: #1b1505; }
+.part.ind.on { text-decoration: underline dashed var(--ind) .09em; text-underline-offset: .16em; text-decoration-skip-ink: none; }
+.part.fod.on { box-shadow: inset 0 0 0 2px var(--fod); }
+.part.fresh.def { animation: sweep .45s ease-out; }
+.part.fresh.ind, .part.fresh.fod { animation: appear .35s ease-out; }
+@keyframes sweep { from { background-size: 0 100%; color: inherit; } }
+@keyframes appear { from { box-shadow: inset 0 0 0 2px transparent; text-decoration-color: transparent; } }
+
+.swatch { display: inline-block; flex: none; width: 24px; height: 15px; border-radius: 3px; }
+.swatch.def { background: var(--def); }
+.swatch.ind { height: 0; border-top: 4px dashed var(--ind); border-radius: 0; }
+.swatch.fod { box-shadow: inset 0 0 0 2px var(--fod); }
+
+/* The answer */
+.answer { position: relative; }
+.boxes { --n: 5; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 62px)); gap: 6px; }
+.box {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  border-radius: min(var(--corners), 14px);
+  background: var(--panel);
+  font: 800 clamp(20px, 5.4vw, 31px)/1 var(--display);
+}
+.box.at { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--glow); }
+.box.shown { background: var(--tile); border-style: dashed; }
+.boxes.wrong { animation: shake .38s; }
+.boxes.wrong .box { border-color: var(--wrong); }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.box.right { border-color: var(--good); border-style: solid; background: var(--good); color: #fff; }
+.box.land { animation: land .32s ease-out; }
+@keyframes land { from { transform: translateY(7px) scale(.93); } 55% { transform: translateY(-3px) scale(1.04); } }
+.done .box { cursor: default; }
+#typing:focus-visible ~ .boxes { outline: 3px solid var(--accent); outline-offset: 6px; }
+
+/* A letter on its way from the clue to its box. */
+.fly { position: absolute; z-index: 5; left: 0; top: 0; pointer-events: none; font: 800 30px/1 var(--display); color: var(--fod); will-change: transform; }
+
+.message { min-height: 50px; padding: 12px 0 14px; }
+.message:empty { min-height: 26px; padding: 0; }
+.message button { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; }
+.message a { color: var(--accent); }
+
+.hints { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 660px; }
+.hint {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px 11px;
+  border: 1px solid var(--line);
+  border-radius: min(var(--corners), 16px);
+  background: var(--panel);
+  line-height: 1.25;
+  text-align: left;
+}
+.hint b { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+.hint small { font-size: 15px; color: var(--muted); }
+.hint:hover:not(:disabled) { border-color: var(--accent); }
+.hint:disabled { cursor: default; background: none; }
+.hint .swatch.letter { display: grid; place-items: center; width: 19px; height: 19px; border: 2px dashed var(--muted); border-radius: 4px; font: 800 11px/1 var(--display); }
+
+/* Only where there's likely to be no real keyboard. */
+.keys { display: none; gap: 6px; margin-top: 12px; }
+.keys div { display: flex; justify-content: center; gap: 5px; }
+.key {
+  flex: 0 1 60px;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: min(var(--corners), 9px);
+  background: var(--tile);
+  font-size: 20px;
+  font-weight: 600;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.key:active { background: var(--accent); color: var(--on-accent); }
+.key.wide { flex: 0 1 92px; }
+.key svg { display: block; width: 24px; margin: auto; }
+
+/* After solving */
+.result { max-width: 640px; }
+.result h3 { font-size: 27px; }
+.result h3:focus { outline: 0; }
+.result p { margin-top: 10px; }
+.result .why { font-size: 19px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 9px; }
+.result .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.result textarea { width: 100%; min-height: 128px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); color: inherit; font: inherit; }
+.next { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- below the game ---------- */
+
+.more { margin-top: 64px; scroll-margin-top: 20px; }
+.more > h2 { margin-bottom: 14px; font-size: 27px; }
+.more > h3 { margin: 32px 0 12px; font-size: 20px; }
+.more > p { max-width: 66ch; text-wrap: pretty; }
+.example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 20px 36px; margin: 22px 0; padding: 24px 28px; border: 1px solid var(--line); border-radius: min(var(--corners), 20px); background: var(--panel); }
+.example .clue { font-size: clamp(27px, 4vw, 36px); }
+.example dl { display: grid; gap: 12px; margin: 0; }
+.example dt { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+.example dd { margin: 0; }
+
+.kinds, .days { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.kinds li, .days li { border-bottom: 1px solid var(--line); }
+.kinds a, .days a { display: grid; align-items: baseline; gap: 2px 20px; padding: 11px 8px; text-decoration: none; }
+.kinds a { grid-template-columns: 150px minmax(0, 1.1fr) minmax(0, 1fr) 54px; }
+.days a { grid-template-columns: 160px minmax(0, 1fr) auto; }
+.kinds a:hover, .days a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.kinds b, .days b { font-weight: 700; }
+.kinds span, .days time { color: var(--muted); }
+.kinds em, .days em { font-style: normal; font-weight: 600; text-align: right; }
+#all-days { margin-top: 16px; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 18px 48px; margin: 0; }
+.stats dt { color: var(--muted); }
+.stats dd { margin: 0; font: 800 30px/1.2 var(--display); }
+
+/* ---------- smaller screens ---------- */
+
+@media (pointer: coarse), (max-width: 760px) {
+  .keys { display: grid; }
+}
+
+@media (max-width: 760px) {
+  .page { padding: 6px 14px 56px; }
+  .top { gap: 4px 12px; font-size: 16px; white-space: nowrap; }
+  .top nav { gap: 12px; }
+  .top .home { font-size: 11px; letter-spacing: .04em; }
+  .top .btn { min-height: 36px; padding: 4px 9px; font-size: 12px; letter-spacing: .03em; }
+  .game { --cell: 29px; --gap: 3px; --inset: 0px; margin-top: 8px; }
+  .info { min-height: var(--cell); margin-left: calc(4 * (var(--cell) + var(--gap)) + 9px); gap: 0 12px; font-size: 16px; line-height: 1.2; }
+  .score { margin-left: 0; }
+  .score b { font-size: 19px; }
+  .clue { font-size: clamp(26px, 7.7vw, 34px); }
+  .score span { margin-left: 8px; }
+  /* The clue sits beside the letters going down. Everything under it gets the full width. */
+  .words { min-height: calc(5 * (var(--cell) + var(--gap))); padding: 8px 0 8px calc(var(--cell) + 15px); }
+  .boxes { grid-template-columns: repeat(var(--n), minmax(0, 52px)); gap: 5px; justify-content: center; margin-top: 10px; }
+  .message { min-height: 62px; padding: 9px 0; font-size: 16px; line-height: 1.35; text-align: center; text-wrap: balance; }
+  .hints { gap: 6px; max-width: none; }
+  .hint { justify-items: center; gap: 0; min-height: 44px; padding: 6px 2px; font-size: 15px; }
+  .hint b { flex-direction: column-reverse; justify-content: center; gap: 4px; min-height: 36px; font-weight: 600; }
+  .hint small { display: none; }
+  .swatch { height: 11px; }
+  .hint .swatch.letter { width: 15px; height: 13px; font-size: 9px; border-width: 1px; }
+  .more { margin-top: 48px; }
+  .example { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .kinds a { grid-template-columns: minmax(0, 1fr) auto; }
+  .kinds span, .kinds q { grid-column: 1; }
+  .kinds em { grid-area: 1 / 2; }
+  .days a { grid-template-columns: minmax(0, 1fr) auto; }
+  .days q { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 350px) {
+  .top nav a[href="#past"] { display: none; }   /* no room, and it's a short scroll away */
+}
+@media (max-width: 760px) and (max-height: 620px) {
+  .game { --cell: 25px; }
+  .key { height: 42px; }
+  .message { min-height: 54px; padding: 6px 0; }
+}
+.kinds q, .days q { quotes: none; }
+
+/* ---------- review.html ---------- */
+
+.review { max-width: 860px; margin-inline: auto; padding: 20px 20px 80px; }
+.review > p { max-width: 66ch; margin-top: 12px; }
+.review h1 { margin-top: 10px; font-size: 34px; }
+.review h2 { margin: 48px 0 6px; font-size: 24px; }
+.review ol { margin: 0; padding: 0; list-style: none; }
+.review li { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.review .clue { margin: 6px 0 10px; font-size: 27px; }
+.review time { color: var(--muted); }
+.review .bad { color: var(--wrong); font-weight: 700; }

@@ -52,6 +52,14 @@ window.GAMES = [
     cover: "images/periodic-table.svg"
   },
   {
+    id: "clue-corner",
+    title: "Clue Corner",
+    blurb: "One cryptic clue a day. Crack the wordplay, or take a hint and try to beat par.",
+    page: "games/clue-corner/index.html",
+    color: "#2d2168",
+    cover: "images/clue-corner.svg"
+  },
+  {
     id: "krillion",
     title: "Krillion",
     blurb: "Seven questions a day. The rarer your answer, the more you score.",
