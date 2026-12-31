@@ -26,7 +26,7 @@
     all: { name: "All 118", has: () => true },
     first20: { name: "First 20", has: e => e.n <= 20 },
     first36: { name: "First 36", has: e => e.n <= 36 },
-    main: { name: "Main groups", has: e => e.block !== "f" && (e.group <= 2 || e.group >= 13) },
+    main: { name: "Main groups", has: e => e.group !== null && (e.group <= 2 || e.group >= 13) },
     odd: { name: "Odd symbols", detail: "Na, Fe, W", has: e => e.n in SYMBOL_STORIES },
     misses: { name: "Last misses", has: e => misses.includes(e.n) }
   };
@@ -40,11 +40,19 @@
     { mode: "explore", set: "row2", asks: ["name", "symbol"], answer: "pick", order: "inorder", count: "10", stretch: "all", color: "family", hints: true, at: 3 },
     WB.get("periodic.settings", {})
   );
-  let misses = WB.get("periodic.misses", []);
-  const memory = WB.get("periodic.memory", {});   // "name:26" → { box, due, seen, right }
-  const bests = WB.get("periodic.bests", {});
+  const asObject = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  let misses = [].concat(WB.get("periodic.misses", [])).filter(n => byNumber[n]);
+  const memory = asObject(WB.get("periodic.memory", {}));   // "name:26" → { box, due, seen, right }
+  const bests = asObject(WB.get("periodic.bests", {}));
+
+  // What's saved can be damaged or out of date, so anything unknown goes back to where it started.
   if (!MODES[settings.mode]) settings.mode = "explore";
   if (!SETS[settings.set] || (settings.set === "misses" && !misses.length)) settings.set = "row2";
+  if (!COLORINGS[settings.color]) settings.color = "family";
+  if (!byNumber[settings.at]) settings.at = 3;
+  if (!["10", "25", "all"].includes(settings.count)) settings.count = "10";
+  settings.asks = Object.keys(ASKS).filter(a => [].concat(settings.asks).includes(a));
+  if (!settings.asks.length) settings.asks = ["name", "symbol"];
 
   let round = null;        // the round being played, or null
   let query = "";          // Explore's search
@@ -72,7 +80,7 @@
       // Practicing early doesn't count as remembering for longer.
       if (m.box < 2 || m.due <= now) { m.box = Math.min(5, m.box + 1); m.due = now + WAIT[m.box]; }
     } else {
-      m.box = m.box >= KNOWN ? 1 : 0;
+      m.box = 0;   // so it takes two in a row to be known again
       m.due = now;
     }
     memory[ask + ":" + n] = m;
@@ -245,7 +253,7 @@
     const e = byNumber[settings.at];
     show({
       badge: e.symbol, color: colorOf(e),
-      label: FAMILIES[e.family].replace(/s$/, ""),
+      label: FAMILIES[e.family].replace(/(gas)es$|s$/, "$1"),   // just one: Halogens → Halogen, Noble gases → Noble gas
       title: e.name,
       sub: [e.group ? `Group ${e.group}` : "No group", `Period ${e.period}`, e.state === "unknown" ? "State not known" : STATES[e.state]].join(" · "),
       meta: readout("Number", e.n) + readout("Mass", e.mass),
@@ -498,7 +506,7 @@
     return shuffle([e, ...wrong]);
   }
 
-  const SPELLINGS = { aluminium: 13, sulphur: 16, caesium: 55 };
+  const SPELLINGS = { __proto__: null, aluminium: 13, sulphur: 16, caesium: 55 };   // no prototype, so "constructor" isn't found in it
   const tidy = s => s.toLowerCase().replace(/[^a-z]/g, "");
 
   function readName(text) {
