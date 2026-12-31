@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area Codes · Game Corner</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../js/store.js"></script>
+<script src="codes.js"></script>
+<script src="shapes.js"></script>
+<script src="../../js/settings.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="top panel">
+    <a class="home" href="../../index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Game Corner</a>
+    <h1>Area codes</h1>
+  </header>
+
+  <section class="left panel" id="left" aria-label="Sets">
+    <div class="seg" role="group" aria-label="Kinds of set" id="lists"></div>
+    <p class="tally" id="tally"></p>
+    <div class="sets" id="sets"></div>
+  </section>
+
+  <main class="middle">
+    <section class="prompt panel" id="prompt" aria-label="Question" tabindex="-1">
+      <div class="said" id="said"></div>
+      <div class="meta" id="meta"></div>
+      <div class="actions" id="actions"></div>
+      <p class="note" id="note"></p>
+    </section>
+    <div class="legend" id="legend" role="group" aria-label="Color key" hidden></div>
+  </main>
+
+  <div class="map" id="map-box">
+    <svg id="map" role="group" aria-label="Map of the United States by area code. Use the arrow keys to move between places."></svg>
+    <svg id="leads" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div class="tip panel" id="tip" hidden></div>
+  </div>
+  <div class="zoom panel" role="group" aria-label="Zoom">
+    <button data-zoom="in" aria-label="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+    <button data-zoom="out" aria-label="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+    <button data-zoom="fit" aria-label="Show the whole set"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"/></svg></button>
+  </div>
+
+  <aside class="right" aria-label="Options">
+    <dl class="stats" id="stats"></dl>
+    <div class="controls panel" id="controls">
+      <div id="modes"></div>
+      <div class="setup" id="setup"></div>
+      <div class="foot">
+        <button class="btn quiet" id="restart">Restart</button>
+        <button class="btn quiet" data-open-settings aria-expanded="false">Settings</button>
+      </div>
+    </div>
+  </aside>
+
+  <p class="offscreen" role="status" id="say"></p>
+  <dialog class="leave" id="leave" aria-labelledby="leave-title">
+    <h2 id="leave-title">End this round?</h2>
+    <p id="leave-text"></p>
+    <div class="leave-buttons">
+      <button class="btn quiet" value="end">End round</button>
+      <button class="btn" value="keep" autofocus>Keep playing</button>
+    </div>
+  </dialog>
+</div>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

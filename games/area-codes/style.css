@@ -1,0 +1,351 @@
+/* The map fills the window and everything else floats over it: sets on the left, the question on top,
+   options on the right. On a small screen it all becomes one column. */
+
+body { overflow: hidden; }
+.page {
+  --round: min(var(--corners) * 1.5, 22px);
+  --inner: min(var(--corners), 12px);
+  --glass: color-mix(in srgb, var(--panel) 90%, transparent);
+  --soft: color-mix(in srgb, var(--ink) 9%, transparent);
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 252px minmax(0, 1fr) 284px;
+  grid-template-areas: "top middle right" "left middle right";
+  gap: 14px 16px;
+  height: 100vh;
+  height: 100dvh;
+  padding: 16px;
+}
+.offscreen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.panel {
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--round);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.top, .left, .prompt, .legend, .right > * { position: relative; z-index: 2; }
+
+/* This page is set in sentence case, so the shared buttons and labels drop their capitals here. */
+.page .btn { min-height: 42px; border-radius: var(--inner); font: 600 16px/1.2 "Barlow Semi", "Avenir Next", "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.page .btn:hover { box-shadow: none; background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+.page .btn.quiet { border-color: transparent; background: var(--soft); font-weight: 600; }
+.page .btn.quiet:hover { background: color-mix(in srgb, var(--ink) 17%, transparent); }
+.page .label { font: 600 15px/1.3 "Barlow Semi", "Avenir Next", "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+h1, h2 { font-family: var(--hand); font-weight: 700; }
+
+.top { grid-area: top; padding: 9px 16px 8px; }
+.top h1 { font-size: 30px; }
+.home { display: inline-flex; align-items: center; gap: 4px; margin-left: -4px; padding: 2px 6px 2px 0; color: var(--muted); font-size: 16px; font-weight: 600; text-decoration: none; }
+.home:hover { color: var(--ink); }
+.home svg { width: 16px; }
+.home path, .zoom path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A row of joined buttons with one (or several) switched on. */
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: var(--inner); background: var(--soft); }
+.seg button {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: calc(var(--inner) * .75);
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seg button:hover { color: var(--ink); }
+.seg [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg [aria-pressed="true"]:hover { color: var(--bg); }
+.seg.grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+/* Several can be on at once, so these are separate boxes with a check mark. */
+.seg.many { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0; background: none; }
+.seg.many button { display: flex; align-items: center; gap: 8px; min-height: 38px; padding-inline: 11px; border-radius: var(--inner); background: var(--soft); }
+.seg.many button::before { content: ""; flex: none; width: 15px; height: 15px; border: 1.5px solid var(--muted); border-radius: min(var(--corners), 5px); }
+.seg.many [aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 20%, var(--bg)); color: var(--ink); }
+.seg.many [aria-pressed="true"]:hover { color: var(--ink); }
+.seg.many [aria-pressed="true"]::before {
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath fill-rule='evenodd' d='M0 0H14V14H0ZM5.700 10.800L11.600 4.600 10.200 3.200 5.700 8 3.700 6 2.300 7.400Z'/%3E%3C/svg%3E") center / 100% 100%;
+  border-color: var(--accent);
+  background: var(--accent);
+  -webkit-mask: var(--check); mask: var(--check);
+}
+.hint { margin-top: 7px; font-size: 14px; line-height: 1.35; color: var(--muted); text-wrap: pretty; }
+.hint:empty { display: none; }
+
+/* ---------- left ---------- */
+
+.left { grid-area: left; display: flex; flex-direction: column; align-self: start; max-height: 100%; padding: 12px 6px 6px 12px; }
+.left .seg { margin-right: 6px; }
+.tally { margin: 10px 14px 6px 4px; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.sets { position: relative; display: grid; gap: 1px; min-height: 0; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 26%, transparent) transparent; }
+.set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 8px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--inner);
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+}
+.set small { font-size: 14px; font-weight: 500; color: var(--muted); }
+.count { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
+/* Solid for what you know, faint for what you've started. */
+.set i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: min(var(--corners), 2px);
+  background:
+    linear-gradient(var(--accent) 0 0) 0 / var(--known) 100% no-repeat,
+    linear-gradient(var(--glow) 0 0) 0 / var(--started) 100% no-repeat,
+    var(--soft);
+}
+.set:hover { background: var(--soft); }
+.set[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.set:focus-visible { outline-offset: -3px; }
+.set.done .count { color: var(--ink); font-weight: 700; }
+.set.done .count::after { content: " ✓"; }
+
+/* ---------- middle: the question ---------- */
+
+.middle { grid-area: middle; display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-height: 0; pointer-events: none; }
+.middle > * { pointer-events: auto; }
+.prompt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 18px; width: 100%; max-width: 900px; padding: 16px 18px; }
+.prompt:focus { outline: none; }
+.said { display: flex; align-items: center; gap: 18px; min-height: 66px; }
+.number { padding: 9px 14px 5px; border-radius: var(--inner); background: var(--accent); color: var(--on-accent); font: 700 43px/1 var(--hand); font-variant-numeric: tabular-nums; }
+.quiz .number { animation: pop .3s cubic-bezier(.2, 1.5, .5, 1); }
+.wrong .number { background: var(--wrong); color: #fff; animation: none !important; }
+@keyframes pop { from { transform: scale(.86); } }
+.prompt h2 { font-size: 29px; line-height: 1.12; overflow-wrap: anywhere; }
+.prompt h2.long { font-size: 24px; }
+.prompt .label + h2 { margin-top: 3px; }
+.sub { margin-top: 2px; line-height: 1.3; color: var(--muted); }
+.phone { color: var(--muted); font-size: 37px; font-weight: 500; white-space: nowrap; }
+.phone b { font-weight: 700; color: var(--ink); }
+.meta { display: flex; align-items: center; justify-content: flex-end; gap: 20px; text-align: right; }
+.num { font-size: 21px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 236px; }
+.chips button { min-height: 34px; padding: 4px 11px 2px; border: 0; border-radius: var(--inner); background: var(--soft); font: 600 17px/1 var(--hand); }
+.chips button:hover { background: color-mix(in srgb, var(--ink) 17%, transparent); }
+.chips [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.chips [aria-pressed="true"]:hover { background: var(--ink); }
+
+.actions, .note { grid-column: 1 / -1; }
+.note { max-width: 78ch; line-height: 1.4; text-wrap: pretty; }
+.note:empty { display: none; }
+/* The line under the answers is always there, so nothing moves when it fills in. */
+.prompt:not(.reading) .note { display: block; min-height: 24px; margin-top: -3px; }
+.prompt.reading .note { order: 1; margin: 0; }
+.prompt.reading .actions { order: 2; }
+.actions { display: flex; gap: 8px; min-height: 50px; }
+.page:not(.quiz) .actions { min-height: 42px; }
+.actions > .btn { flex: 1 1 0; }
+.actions > .btn:only-child { flex: 0 1 220px; }
+.quiz .actions .btn { min-height: 50px; }
+.actions > .skip:not(:only-child), .actions > .next { flex: 0 0 104px; }
+.actions > [data-over] { flex-basis: 176px; }
+.choice {
+  display: flex; align-items: center; gap: 9px;
+  flex: 1 1 0; min-width: 0; min-height: 50px; padding: 5px 12px;
+  border: 0; border-radius: var(--inner);
+  background: color-mix(in srgb, var(--ink) 13%, var(--bg));
+  font-size: 17px; font-weight: 600; line-height: 1.12; text-align: left; overflow-wrap: break-word;
+}
+.choice span { min-width: 0; }
+.choice kbd { font: 500 13px/1 "Barlow Semi", sans-serif; color: var(--muted); }
+.choice:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 23%, var(--bg)); }
+.choice:disabled { cursor: default; }
+.choice.good { background: var(--right); color: #fff; }
+.choice.bad { background: var(--wrong); color: #fff; }
+.choice.good kbd, .choice.bad kbd { color: #fff; }
+.type { display: flex; flex: 1; gap: 8px; }
+.type input { flex: 1; min-width: 0; border-radius: var(--inner); background: var(--bg); font-size: 19px; }
+.type [data-digits] { font: 600 22px/1 var(--hand); letter-spacing: .06em; }
+.type [data-digits]::placeholder { font: 500 18px/1.2 "Barlow Semi", sans-serif; letter-spacing: 0; }
+.type .btn { flex: 0 0 104px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; border-radius: var(--round); background: var(--glass); }
+.legend button { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 2px 12px; border: 0; border-radius: var(--inner); background: none; font-size: 15px; font-weight: 600; }
+.legend button:hover { background: var(--soft); }
+.legend [aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.legend i { width: 12px; height: 12px; border-radius: min(var(--corners), 50%); background: var(--c); }
+
+/* ---------- the map ---------- */
+
+.map { position: absolute; inset: 0; z-index: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.map.dragging, .map.dragging * { cursor: grabbing !important; }
+.map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#leads { pointer-events: none; }
+.area {
+  fill: color-mix(in srgb, var(--c) 36%, var(--bg));
+  stroke: color-mix(in srgb, var(--c) 78%, var(--bg));
+  stroke-width: .7;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill .18s;
+}
+[data-tiles="solid"] .area { fill: color-mix(in srgb, var(--c) 62%, var(--bg)); }
+.area.dim { fill: color-mix(in srgb, var(--ink) 7%, var(--bg)); stroke: color-mix(in srgb, var(--ink) 13%, var(--bg)); }
+/* Not answered yet: unlit. It lights up once you get it. */
+.area.blank { fill: color-mix(in srgb, var(--c) 21%, var(--bg)); stroke: color-mix(in srgb, var(--c) 46%, var(--bg)); }
+.area.lit, .area.fresh { fill: color-mix(in srgb, var(--c) 54%, var(--bg)); }
+.area.selected, .area.asked { fill: var(--accent); stroke: var(--accent); }
+.area.good { fill: var(--right); stroke: var(--right); }
+.area.bad, .area.no { fill: var(--wrong); stroke: var(--wrong); }
+.area:focus { outline: none; }
+.area:focus-visible { stroke: var(--ink); stroke-width: 3; }
+[data-pick="area"] .area { cursor: pointer; }
+[data-pick="area"] .area:hover:not(.selected) { fill: color-mix(in srgb, var(--c) 58%, var(--bg)); }
+[data-pick="area"] .area.dim:hover { fill: color-mix(in srgb, var(--ink) 15%, var(--bg)); }
+[data-pick="state"] .area { cursor: pointer; }
+[data-pick="state"] .state:hover .area:not(.dim) { fill: color-mix(in srgb, var(--c) 52%, var(--bg)); }
+.lines { fill: none; stroke: color-mix(in srgb, var(--ink) 58%, var(--bg)); stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ring { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ring.asked { animation: ask 1s ease-in-out infinite alternate; }
+@keyframes ask { to { stroke-opacity: .15; } }
+
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.mark { position: absolute; left: 0; top: 0; line-height: 1.12; text-align: center; white-space: nowrap; font-weight: 600; }
+.mark b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.mark small { display: block; font-size: 13px; font-weight: 600; }
+.mark.on { color: var(--ink); font-size: 14px; text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg); }
+.mark.on b { display: block; }
+.mark.on.faint { color: color-mix(in srgb, var(--ink) 46%, var(--bg)); text-shadow: none; }
+.mark.on.selected { color: var(--on-accent); text-shadow: none; }
+.mark.on.bad, .mark.on.good { color: #fff; text-shadow: none; }
+.mark.pin {
+  display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px;
+  border-radius: min(var(--corners), 13px);
+  background: var(--ink); color: var(--bg);
+  font-size: 15px;
+  pointer-events: auto; cursor: pointer;
+}
+.mark.pin small { font-size: 15px; }
+.mark.pin.selected { background: var(--accent); color: var(--on-accent); }
+.mark.pin.good { background: var(--right); color: #fff; }
+.mark.pin.bad { background: var(--wrong); color: #fff; }
+.mark.pin:is(.good, .bad, .selected) { box-shadow: 0 0 0 2px var(--bg); z-index: 1; }
+#leads line { stroke: var(--ink); stroke-width: 1.5; }
+#leads circle { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; }
+/* While the map flies somewhere, only the flags that matter come along. */
+.moving .mark:not(.good, .bad, .selected), .moving #leads :not(.good, .bad, .selected) { opacity: 0; }
+
+.tip { position: absolute; left: 0; top: 0; z-index: 1; max-width: 264px; padding: 7px 12px; border-radius: var(--inner); background: var(--panel); font-weight: 600; line-height: 1.25; pointer-events: none; }
+.tip b { font: 700 18px/1 var(--hand); margin-right: 4px; }
+.zoom { position: absolute; right: 316px; bottom: 16px; z-index: 2; display: grid; overflow: hidden; border-radius: min(var(--round), 14px); }
+.zoom button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; background: none; }
+.zoom button:hover { background: var(--soft); }
+.zoom button:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.zoom button + button { border-top: 1px solid var(--soft); }
+.zoom svg { width: 18px; }
+
+/* ---------- right ---------- */
+
+.right { grid-area: right; display: flex; flex-direction: column; gap: 12px; min-height: 0; pointer-events: none; }
+.right > * { pointer-events: auto; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 11px 4px 10px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: var(--round); background: var(--glass); text-align: center; }
+.stats dt { font-size: 14px; line-height: 1.3; color: var(--muted); }
+.stats dd { margin: 1px 0 0; font: 600 23px/1.15 var(--hand); font-variant-numeric: tabular-nums; }
+.lives { display: inline-flex; gap: 6px; height: 25px; align-items: center; }
+.lives i { width: 14px; height: 14px; border-radius: min(var(--corners), 50%); background: var(--accent); }
+.lives .gone { background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.controls { min-height: 0; padding: 14px; overflow-y: auto; scrollbar-width: thin; }
+.setup { display: grid; gap: 15px; margin-top: 15px; }
+.group .label { display: block; margin-bottom: 6px; }
+.group input { width: 100%; border-radius: var(--inner); background: var(--bg); }
+.inline .group { display: grid; grid-template-columns: 1fr 120px; align-items: center; }
+.inline .label { margin: 0; }
+.foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 16px; }
+
+/* ---------- the "End this round?" question ---------- */
+
+.leave { width: min(400px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--line); border-radius: var(--round); background: var(--panel); color: var(--ink); }
+.leave::backdrop { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.leave p { margin: 8px 0 18px; }
+.leave-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+@media (min-width: 1101px) {
+  /* The settings panel opens over the right column, so the map stays in view. */
+  .with-panel body { padding-right: 0; }
+  .set-panel { width: 316px; }
+}
+@media (min-width: 1101px) and (max-width: 1340px) {
+  .page { grid-template-columns: 224px minmax(0, 1fr) 264px; gap: 12px; padding: 12px; }
+  .zoom { right: 288px; bottom: 12px; }
+  .set-panel { width: 288px; }
+  .seg button { padding-inline: 5px; }
+  .phone { font-size: 32px; }
+  .prompt h2 { font-size: 25px; }
+  .number { font-size: 37px; }
+  .choice { padding-inline: 10px; font-size: 16px; }
+  .quiz .said { min-height: 79px; }   /* room for a two-line name, so the answers don't move */
+}
+
+/* ---------- small screens: one column ---------- */
+
+@media (max-width: 1100px) {
+  body { overflow: auto; }
+  .page { display: flex; flex-direction: column; height: auto; min-height: 100dvh; padding: 12px 14px 28px; }
+  .middle, .right, .controls { display: contents; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .top h1 { order: -1; margin: 0; font-size: 28px; }
+  #modes { order: 1; }
+  .left { order: 2; align-self: stretch; padding: 10px; }
+  .left .seg { margin: 0; }
+  .tally { display: none; }
+  /* The sets are a strip that scrolls sideways, so the question stays on the first screen. */
+  .sets { display: flex; gap: 6px; margin-top: 8px; padding: 0 0 4px; overflow-x: auto; }
+  .set { position: relative; flex: none; padding-bottom: 13px; background: var(--soft); white-space: nowrap; }
+  .set i { position: absolute; left: 10px; right: 10px; bottom: 5px; }
+  .prompt { order: 3; max-width: none; }
+  .prompt h2 { font-size: 25px; }
+  .quiz .said { min-height: 79px; }
+  .map { order: 4; position: relative; inset: auto; flex: none; height: clamp(300px, 56vw, 560px); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: var(--round); touch-action: pan-y; }
+  .legend { order: 5; justify-content: center; }
+  .zoom { order: 4; position: relative; inset: auto; grid-auto-flow: column; align-self: flex-end; margin-top: -66px; margin-right: 8px; }
+  .zoom button + button { border: 0; border-left: 1px solid var(--soft); }
+  .stats { order: 6; }
+  .setup { order: 7; margin: 0; }
+  .foot { order: 8; margin: 0; }
+  .seg button { min-height: 40px; }
+}
+@media (max-width: 600px) {
+  .prompt { padding: 14px; }
+  .prompt h2 { font-size: 23px; }
+  .prompt h2.long { font-size: 20px; }
+  .phone { font-size: 27px; }
+  .said { gap: 12px; min-height: 58px; }
+  .number { padding: 8px 10px 4px; font-size: 32px; }
+  .page:not(.quiz) .meta { grid-column: 1 / -1; justify-content: flex-start; text-align: left; }
+  .page:not(.quiz) .meta:empty { display: none; }
+  .chips { justify-content: flex-start; max-width: none; }
+  /* In a round, the count and Finish get a row of their own, so a long name has room and the answers don't move. */
+  .quiz .meta { grid-column: 1 / -1; order: -1; justify-content: space-between; min-height: 42px; text-align: left; }
+  .quiz .meta:empty { display: none; }
+  .quiz .readout { display: flex; align-items: baseline; gap: 7px; }
+  .quiz .said { min-height: 76px; }
+  .actions { flex-wrap: wrap; }
+  .choice { flex: 1 1 40%; }
+  .actions > .skip:not(:only-child), .actions > .next, .actions > [data-study] { flex: 1 0 100%; }
+  .type { flex-wrap: wrap; }
+  .type input { flex: 1 0 100%; }
+  .type .btn, .type .skip { flex: 1; }
+  .map { height: 310px; }
+  /* The modes become one strip too. */
+  #modes .label { display: none; }
+  .seg.grid { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .seg.grid button { flex: none; padding-inline: 13px; }
+}
+@media (max-width: 380px) {
+  .prompt h2 { font-size: 21px; }
+  .prompt h2.long { font-size: 18px; }
+  .quiz .said { min-height: 93px; }   /* three lines of name */
+}
+@media (prefers-reduced-motion: reduce) { .page *, .ring.asked { animation: none !important; transition: none !important; } }
