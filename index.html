@@ -3,27 +3,29 @@
 <head>
 <meta charset="utf-8">
 <title>Game Corner</title>
-<meta name="claude:search" content="Game Corner is a small, simple website for picking a quick browser game. The homepage shows the site name, today's date, a little joystick you can drag, and a grid of games with pictures. Some games open on the site's own play screen and save a best score; others, such as Krillion, open their official website in a new tab. Also known as a mini games site or game hub.">
+<meta name="claude:search" content="Game Corner is a small, simple website for picking a quick browser game. The homepage shows the site name, today's date, a little joystick you can drag, and a grid of games with pictures. Some games play on the site itself, such as Periodic Table, which teaches all 118 elements; others, such as Krillion, open their official website in a new tab. A settings page changes the theme (cyber blue or light pink), colors and style. Also known as a mini games site or game hub.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@700&display=swap">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/store.js"></script>
+<script src="js/settings.js"></script>
 </head>
 <body>
 
 <main id="view-home">
   <header id="home">
     <div>
-      <h1>Game Corner</h1>
-      <p id="today"></p>
+      <h1>Game <em>Corner</em></h1>
+      <p id="today" class="label"></p>
     </div>
+    <a class="btn quiet" href="settings.html">Settings</a>
 
     <!-- The stick can be dragged around. -->
     <svg class="joystick" viewBox="304 14 200 336" aria-hidden="true">
       <defs>
         <radialGradient id="ball" cx=".35" cy=".3" r=".8">
-          <stop offset="0" stop-color="#ff7a5c"/><stop offset=".55" stop-color="#f23a2e"/><stop offset="1" stop-color="#b3182a"/>
+          <stop offset="0" class="ball-light"/><stop offset=".55" class="ball-mid"/><stop offset="1" class="ball-dark"/>
         </radialGradient>
         <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#f3f6ff"/><stop offset=".45" stop-color="#b4bfdd"/><stop offset="1" stop-color="#66739c"/>
@@ -35,42 +37,43 @@
         <path id="shaft" d="M392 80H416L420 286A16 8 0 0 1 388 286Z" fill="url(#steel)"/>
         <ellipse cx="404" cy="284" rx="30" ry="13" fill="var(--base-side)"/>
         <g id="knob">
-          <circle cx="404" cy="80" r="60" fill="url(#ball)"/>
-          <path d="M366 62A44 44 0 0 1 396 37" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+          <circle class="knob-ball" cx="404" cy="80" r="60" fill="url(#ball)"/>
+          <path class="knob-heart" d="M404 146C318 88 330 20 372 20C390 20 401 31 404 42C407 31 418 20 436 20C478 20 490 88 404 146Z" fill="url(#ball)"/>
+          <path class="knob-ball" d="M366 62A44 44 0 0 1 396 37" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
         </g>
       </g>
     </svg>
   </header>
 
   <section id="games">
-    <h2>Games</h2>
+    <h2 class="label">Games</h2>
     <div id="game-list" class="grid"></div>
     <p id="no-games" hidden>No games yet.</p>
   </section>
 
   <!-- Shown once a game played on this site has a best score. -->
   <section id="scores" hidden>
-    <h2>Your best scores</h2>
+    <h2 class="label">Your best scores</h2>
     <ol id="score-list"></ol>
-    <button id="clear-scores" class="button plain" type="button">Clear scores</button>
+    <button id="clear-scores" class="btn quiet" type="button">Clear scores</button>
   </section>
 </main>
 
 <main id="view-play" hidden>
   <div class="bar">
-    <a class="button plain" href="#games">Back to games</a>
+    <a class="btn quiet" href="#games">Back to games</a>
     <h1 id="play-title" tabindex="-1"></h1>
     <p id="play-score" aria-live="off" hidden>Score <b id="score-now">0</b></p>
     <p id="play-best" hidden>Best <b id="score-best">0</b></p>
-    <button id="restart" class="button plain" type="button">Restart</button>
-    <button id="fullscreen" class="button plain" type="button">Full screen</button>
+    <button id="restart" class="btn quiet" type="button">Restart</button>
+    <button id="fullscreen" class="btn quiet" type="button">Full screen</button>
   </div>
   <div id="cabinet">
     <div id="stage"></div>
     <div id="notice" role="status" hidden>
       <h2 id="notice-title"></h2>
       <p id="notice-text"></p>
-      <button id="again" class="button" type="button">Play again</button>
+      <button id="again" class="btn" type="button">Play again</button>
     </div>
   </div>
   <p id="play-help"></p>

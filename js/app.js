@@ -21,7 +21,7 @@
     $("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
     $("no-games").hidden = games.length > 0;
     $("game-list").innerHTML = games.map(g => `
-      <a class="card" ${g.url ? `href="${esc(g.url)}" target="_blank" rel="noopener"` : `href="#play-${esc(g.id)}"`}>
+      <a class="card" ${g.url ? `href="${esc(g.url)}" target="_blank" rel="noopener"` : `href="${esc(g.page || `#play-${g.id}`)}"`}>
         <span class="cover" style="--c:${esc(g.color || "#2456e6")}">
           ${g.cover ? `<img src="${esc(g.cover)}" alt="">` : esc(g.title[0])}
         </span>
@@ -130,7 +130,7 @@
   }
 
   async function openGame(id) {
-    const info = games.find(g => g.id === id && !g.url);   // linked games have no play screen here
+    const info = games.find(g => g.id === id && !g.url && !g.page);   // these have no play screen here
     current = id;
     $("notice").hidden = true;
     $("play-score").hidden = true;
