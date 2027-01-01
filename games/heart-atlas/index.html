@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Atlas · Game Corner</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/atlas.css">
+<script src="../../js/store.js"></script>
+<script src="vessels.js"></script>
+<script src="setup.js"></script>
+<script src="../../js/settings.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="label home" href="../../index.html">← Game Corner</a>
+    <h1>Heart <em>Atlas</em></h1>
+  </header>
+
+  <section class="left card" id="left" aria-label="Parts of the body">
+    <p class="tally" id="tally"></p>
+    <div class="sets" id="sets"></div>
+    <p class="tip" id="tip"></p>
+  </section>
+
+  <main class="middle">
+    <section class="prompt frame" id="prompt" aria-label="Question" tabindex="-1"></section>
+    <div class="stage frame" id="stage">
+      <div class="view" id="view"></div>
+      <p class="loading" id="loading" role="status">Loading the heart…</p>
+      <div class="areas" id="areas" role="group" aria-label="Zoom to"></div>
+      <div class="tools" id="tools" role="group" aria-label="View"></div>
+      <p class="note" id="note"></p>
+      <span class="tag" id="tag" hidden></span>
+    </div>
+    <div class="actions" id="actions"></div>
+  </main>
+
+  <aside class="right" aria-label="Options">
+    <dl class="stats" id="stats"></dl>
+    <div class="controls card" id="controls">
+      <div id="modes"></div>
+      <div class="setup" id="setup"></div>
+      <div class="foot">
+        <button class="btn quiet" id="restart">Restart</button>
+        <button class="btn quiet" data-open-settings aria-expanded="false">Settings</button>
+      </div>
+      <p class="credit">Based on <a href="https://samplesize1.com/tools/heart-atlas/">Heart Atlas</a> by SampleSize_1. The 3D model is from <a href="https://github.com/Z-Anatomy/The-blend">Z-Anatomy</a>, based on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. This is for learning, not medical advice.</p>
+    </div>
+    <section class="notes card" id="notes" aria-label="Notes" hidden></section>
+  </aside>
+
+  <p class="offscreen" role="status" id="say"></p>
+  <dialog class="leave" id="leave" aria-labelledby="leave-title">
+    <h2 id="leave-title">End this round?</h2>
+    <p id="leave-text"></p>
+    <div class="leave-buttons">
+      <button class="btn quiet" value="end">End round</button>
+      <button class="btn" value="keep" autofocus>Keep playing</button>
+    </div>
+  </dialog>
+</div>
+<script src="../../js/atlas/view.js"></script>
+<script src="../../js/atlas/app.js"></script>
+</body>
+</html>

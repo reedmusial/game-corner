@@ -1,7 +1,8 @@
 /*
   Every bone in the game. Names, tips and groups are from Bone Atlas by SampleSize_1 (MIT, see CREDITS.md).
 
-    BONES.sets    what can be studied: the regions, and the parts of each
+    BONES.sets    what can be studied: the regions, and the parts of each. `from`, `apart`, `near` and `smallest` say how
+                  the camera shows one, as explained in js/atlas/app.js
     BONES.kinds   the 60 names. Bones of the same kind share one. `part` is where it belongs, `aka` its everyday name,
                   `also` another proper name, `means` what the name comes from, `from` the side it's best seen from
                   (the front if left out), and `deep` marks bones hidden inside others
@@ -11,13 +12,13 @@
 window.BONES = {
   sets: [
     { id: "all", name: "Whole body", tip: "206 bones in a typical adult skeleton." },
-    { id: "head", name: "Head", tip: "29 bones: 22 in the skull, 6 in the ears, plus the hyoid.", parts: [
+    { id: "head", name: "Head", from: "corner", near: 0.1, tip: "29 bones: 22 in the skull, 6 in the ears, plus the hyoid.", parts: [
       { id: "cranium", name: "Cranium", tip: "Mnemonic PEST OF 6: Parietal, Ethmoid, Sphenoid, Temporal, Occipital, Frontal. Parietal and temporal come in pairs, so the cranium has 8 bones." },
       { id: "face", name: "Face & jaw", tip: "“Virgil Can Not Make My Pet Zebra Laugh”: Vomer, Conchae, Nasal, Maxilla, Mandible, Palatine, Zygomatic, Lacrimal. The hyoid sits under the jaw and touches no other bone." },
-      { id: "ear", name: "Ear", tip: "Malleus, incus, stapes (hammer, anvil, stirrup) carry sound from the eardrum inward. The stapes is the smallest bone in the body." }
+      { id: "ear", name: "Ear", from: "side", apart: true, near: 0.012, smallest: 0.014, tip: "Malleus, incus, stapes (hammer, anvil, stirrup) carry sound from the eardrum inward. The stapes is the smallest bone in the body." }
     ] },
     { id: "torso", name: "Torso", tip: "53 bones: 24 vertebrae, 24 ribs, the sternum, and the pelvis (2 hip bones, sacrum, coccyx).", parts: [
-      { id: "spine", name: "Spine", tip: "Breakfast at 7, lunch at 12, dinner at 5: 7 cervical, 12 thoracic, 5 lumbar. C1 (atlas) holds up the head; C2 (axis) lets it turn." },
+      { id: "spine", name: "Spine", from: "corner", tip: "Breakfast at 7, lunch at 12, dinner at 5: 7 cervical, 12 thoracic, 5 lumbar. C1 (atlas) holds up the head; C2 (axis) lets it turn." },
       { id: "ribcage", name: "Rib cage", tip: "Ribs 1–7 are true ribs (joined straight to the sternum), 8–10 are false ribs (joined by cartilage), 11–12 are floating ribs." },
       { id: "pelvis", name: "Pelvis", tip: "Each hip bone is three fused bones: ilium, ischium and pubis. The sacrum is 5 fused vertebrae; the coccyx is usually 4." }
     ] },
@@ -25,7 +26,7 @@ window.BONES = {
       { id: "shoulder", name: "Shoulder", tip: "The clavicle and scapula form the shoulder girdle. The clavicle is the only bony link between the arm and the trunk." },
       { id: "armbones", name: "Arm & forearm", tip: "The radius is on the thumb side of the forearm. The ulna forms the point of the elbow." }
     ] },
-    { id: "hand", name: "Hand", tip: "27 bones in each hand: 8 carpals, 5 metacarpals, 14 phalanges.", parts: [
+    { id: "hand", name: "Hand", apart: true, tip: "27 bones in each hand: 8 carpals, 5 metacarpals, 14 phalanges.", parts: [
       { id: "carpals", name: "Carpals (wrist)", tip: "“So Long To Pinky, Here Comes The Thumb”: Scaphoid, Lunate, Triquetrum, Pisiform (row nearest the forearm, thumb side first), then Hamate, Capitate, Trapezoid, Trapezium (row nearest the fingers, back to the thumb)." },
       { id: "metacarpals", name: "Metacarpals (palm)", tip: "Metacarpals are numbered 1 to 5, starting from the thumb." },
       { id: "fingers", name: "Fingers", tip: "Each finger has a proximal, middle and distal phalanx. The thumb has no middle phalanx, so each hand has 14." }
@@ -34,7 +35,7 @@ window.BONES = {
       { id: "thigh", name: "Thigh & knee", tip: "The femur is the longest and strongest bone in the body. The patella (kneecap) is the largest sesamoid bone, one that grows inside a tendon." },
       { id: "lowerleg", name: "Lower leg", tip: "The tibia (shin bone) carries your weight. The fibula is the thin bone on the outside of the leg." }
     ] },
-    { id: "foot", name: "Foot", tip: "26 bones in each foot: 7 tarsals, 5 metatarsals, 14 phalanges.", parts: [
+    { id: "foot", name: "Foot", from: "top", apart: true, tip: "26 bones in each foot: 7 tarsals, 5 metatarsals, 14 phalanges.", parts: [
       { id: "tarsals", name: "Tarsals (ankle)", tip: "“Tiger Cubs Need MILC”: Talus, Calcaneus, Navicular, Medial, Intermediate and Lateral cuneiforms, Cuboid." },
       { id: "metatarsals", name: "Metatarsals", tip: "Metatarsals are numbered 1 to 5, starting from the big toe." },
       { id: "toes", name: "Toes", tip: "Like the fingers: proximal, middle and distal phalanges, with no middle phalanx in the big toe. 14 per foot." }

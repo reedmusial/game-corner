@@ -98,6 +98,16 @@ window.GAMES = [
     icon: "images/bone-atlas-icon.svg"
   },
   {
+    id: "heart-atlas",
+    section: "learning",
+    title: "Heart Atlas",
+    blurb: "Learn the heart and its vessels in 3D.",
+    page: "games/heart-atlas/index.html",
+    color: "#ffb0bf",
+    cover: "images/heart-atlas.svg",
+    icon: "images/heart-atlas-icon.svg"
+  },
+  {
     id: "krillion",
     section: "favorites",
     title: "Krillion",

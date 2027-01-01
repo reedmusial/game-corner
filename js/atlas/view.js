@@ -1,30 +1,34 @@
 /*
-  The 3D skeleton: loads it, draws it, moves the camera, and says which bone was clicked.
+  The 3D model in Bone Atlas and Heart Atlas: loads it, draws it, moves the camera, and says which piece was clicked.
+  What's in it, its colors and its wording come from the game's own setup.js (window.ATLAS).
 
-    const view = BoneView.open(host, { ready(), failed(message), pick(hit, event), hover(id, x, y) });
+    const view = AtlasView.open(host, { ready(), failed(message), pick(hit, event), hover(id, x, y) });
 
-    view.paint({ live, parts, side, marks, see, xray, hidden })
+    view.paint({ live, parts, side, marks, see, xray, alone, frame, hidden })
         live     the ids that are solid and can be clicked; the rest are faint
-        parts    the parts whose teeth, discs and cartilage are solid too
+        parts    the parts of the body being shown, for the pieces that aren't answers
         side     "both", "left" or "right"
         marks    { id: "at" | "good" | "bad" }
         see      ids to keep in sight: whatever is in front of them turns see-through
-    view.frame(ids, { from, room, smallest })   moves the camera to fit these bones
+        alone    true makes everything that isn't marked see-through
+        frame    whether to draw the faint pieces that are only there to show where things are
+    view.frame(ids, { from, room, smallest })   moves the camera to fit these pieces
     view.back()                                 returns to where the camera was before a frame with { peek: true }
     view.turn(x, y), view.zoom(times)           for the keyboard and the + and - buttons
 
-  A hit is { id }, with `extra` ("tooth", "disc" or "cartilage") if it isn't a bone.
-  three.js and the skeleton are big, so they load after the page has been drawn.
+  A hit is { id }, with `extra` (what it is, such as "tooth") if it isn't one of the answers.
+  three.js and the model are big, so they load after the page has been drawn.
 */
-window.BoneView = (() => {
+window.AtlasView = (() => {
+  const { words: WORDS } = window.ATLAS;
   const FOLDER = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, "") : "";
   const SMALL = 1e-4;
 
-  const script = name => new Promise((done, fail) => {
+  const script = address => new Promise((done, fail) => {
     const tag = document.createElement("script");
-    tag.src = FOLDER + name;
+    tag.src = address;
     tag.onload = done;
-    tag.onerror = () => { tag.remove(); fail(new Error("Couldn’t load " + name)); };
+    tag.onerror = () => { tag.remove(); fail(new Error("Couldn’t load " + address)); };
     document.head.append(tag);
   });
 
@@ -36,10 +40,10 @@ window.BoneView = (() => {
   }
 
   function open(host, on) {
-    const pieces = new Map();   // id → { id, mesh, extra, part, side, size, corners, samples }
+    const pieces = new Map();   // id → what setup.js says about it, with { mesh, target, size, corners, samples }
     let THREE, renderer, scene, camera, controls, caster;
-    let want = { live: new Set(), parts: new Set(), side: "both", marks: {}, see: [], xray: false, hidden: new Set() };
-    let inFront = new Set();    // pieces turned see-through because they hide a bone in `see`
+    let want = { live: new Set(), parts: new Set(), side: "both", marks: {}, see: [], xray: false, alone: false, frame: true, hidden: new Set() };
+    let inFront = new Set();    // pieces turned see-through because they hide one in `see`
     let checkSight = false, dragging = false, waiting = false, flight = null, before = null, pointer = null, hovered = null;
     let queued = null;          // the last frame() asked for before the model was ready
     const materials = new Map();
@@ -48,18 +52,19 @@ window.BoneView = (() => {
 
     async function load() {
       try {
-        if (!window.Three) await script("three.js");
+        if (!window.Three) await script(FOLDER + "three.js");
         ({ THREE } = window.Three);
         try { setUp(); }
         catch (e) { return on.failed("This browser couldn’t start 3D graphics. Try another browser, or turn on hardware acceleration in its settings."); }
-        if (!window.DecompressionStream) return on.failed("This browser is too old to show the skeleton. Updating it should fix that.");
-        if (!window.BONE_MODEL) await script("model.js");
-        const data = await unpack(window.BONE_MODEL);
-        window.BONE_MODEL = "";   // it's big, and only needed once
-        await addSkeleton(data);
+        if (!window.DecompressionStream) return on.failed(`This browser is too old to show the ${WORDS.model}. Updating it should fix that.`);
+        const { file, holds } = window.ATLAS.model;
+        if (!window[holds]) await script(file);
+        const data = await unpack(window[holds]);
+        window[holds] = "";   // it's big, and only needed once
+        await addModel(data);
       } catch (e) {
         console.error(e);
-        return on.failed("The skeleton didn’t load. Check your connection, then reload the page.");
+        return on.failed(`The ${WORDS.model} didn’t load. Check your connection, then reload the page.`);
       }
       addFloor();
       resize();
@@ -75,7 +80,7 @@ window.BoneView = (() => {
       const canvas = renderer.domElement;
       canvas.tabIndex = 0;
       canvas.setAttribute("role", "img");
-      canvas.setAttribute("aria-label", "3D skeleton. Arrow keys turn it, plus and minus zoom.");
+      canvas.setAttribute("aria-label", `3D ${WORDS.model}. Arrow keys turn it, plus and minus zoom.`);
       host.prepend(canvas);
 
       scene = new THREE.Scene();
@@ -102,7 +107,7 @@ window.BoneView = (() => {
       let down = null;
       canvas.addEventListener("pointerdown", ev => { down = ev.isPrimary && ev.button === 0 ? { x: ev.clientX, y: ev.clientY } : null; setHover(null); });
       canvas.addEventListener("pointerup", ev => {
-        // A drag turns the skeleton. Only a press that stays put is a click.
+        // A drag turns the model. Only a press that stays put is a click.
         if (!down || !ev.isPrimary || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return;
         down = null;
         const hit = at(ev.clientX, ev.clientY);
@@ -114,17 +119,13 @@ window.BoneView = (() => {
       new ResizeObserver(resize).observe(host);
     }
 
-    async function addSkeleton(data) {
-      const { scene: model } = await new window.Three.GLTFLoader().parseAsync(data, "");
+    async function addModel(data) {
+      const { scene: model } = await new window.Three.GLTFLoader().setMeshoptDecoder(window.Three.MeshoptDecoder).parseAsync(data, "");
       model.updateMatrixWorld(true);
       scene.add(model);
-      const kinds = window.BONES.kinds, about = new Map(window.BONES.list.map(([id, kind]) => [id, { part: kinds[kind].part }]));
-      for (const [extra, parts] of Object.entries(window.BONES.extras)) {
-        for (const [part, ids] of Object.entries(parts)) for (const id of ids) about.set(id, { part, extra });
-      }
-      const meshes = [];
-      model.traverse(o => { if (o.isMesh) meshes.push(o); });
-      for (const mesh of meshes) {
+      const about = new Map(window.ATLAS.pieces.map(p => [p.id, p])), meshes = new Map();
+      model.traverse(o => { if (o.isMesh) meshes.set(o.name, o); });
+      for (const mesh of meshes.values()) {
         const info = about.get(mesh.name);
         if (!info) { mesh.visible = false; continue; }
         const { geometry } = mesh;
@@ -133,13 +134,15 @@ window.BoneView = (() => {
         const { min, max } = geometry.boundingBox, spots = geometry.attributes.position, corners = [], samples = [];
         for (let i = 0; i < 8; i++) corners.push(new THREE.Vector3(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z).applyMatrix4(mesh.matrixWorld));
         for (let i = 0; i < 48; i++) samples.push(new THREE.Vector3().fromBufferAttribute(spots, Math.floor((i + 0.5) * spots.count / 48)).applyMatrix4(mesh.matrixWorld));
-        const piece = { id: mesh.name, mesh, ...info, side: (mesh.name.match(/_([lr])$/) || [])[1] || "", size: geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis(), corners, samples };
-        mesh.userData.piece = piece;
+        // Thin pieces come with a fatter shape around them, which is never drawn but is easier to click.
+        const target = meshes.get(info.target) || mesh;
+        const piece = { ...info, mesh, target, size: geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis(), corners, samples };
+        mesh.userData.piece = target.userData.piece = piece;
         pieces.set(piece.id, piece);
       }
     }
 
-    // A ring to stand on, marked with the skeleton's own left and right.
+    // A ring to stand on, marked with the body's own left and right.
     let floor;
     function addFloor() {
       if (!floor) {
@@ -196,29 +199,30 @@ window.BoneView = (() => {
       return materials.get(key);
     }
 
-    // The theme's colors. Bones are a little darker on a light background, so they stand out from it.
+    // The theme's colors, and the game's own. `judged` is true while right and wrong answers are marked.
     function colors() {
       const look = window.WB.look.current(), light = window.WB.look.textOn(look.bg) !== "#ffffff";
-      return {
-        light, at: look.accent, good: "#2fae62", bad: "#e04545", bone: light ? "#cdb591" : "#e6d9bf",
-        tooth: light ? "#e3dccb" : "#f4f0e8", disc: light ? "#8fa9b8" : "#93b4c1", cartilage: light ? "#8fb0c0" : "#a8c7d3"
-      };
+      const judged = Object.values(want.marks).some(mark => mark !== "at");
+      return { light, at: look.accent, good: "#2fae62", bad: "#e04545", ...window.ATLAS.colors(light, judged) };
     }
 
-    const isLive = p => (p.extra ? want.parts.has(p.part) && (want.side === "both" || !p.side || p.side === want.side[0]) : want.live.has(p.id)) && !want.hidden.has(p.id);
+    const inPart = p => p.parts.some(part => want.parts.has(part)) && (want.side === "both" || !p.side || p.side === want.side);
+    const isLive = p => !p.faint && (p.extra ? inPart(p) : want.live.has(p.id)) && !want.hidden.has(p.id);
 
     function repaint() {
       const c = colors();
       for (const p of pieces.values()) {
         const mark = want.marks[p.id], live = isLive(p) || (mark && !want.hidden.has(p.id));
         let opacity = 1;
-        if (!live) opacity = c.light ? 0.1 : 0.07;
+        if (p.faint) opacity = c.faint * (p.opacity || 1) * (want.alone ? 0.5 : 1);
+        else if (!live) opacity = p.shell ? 0.2 : c.light ? 0.1 : 0.07;
         else if (mark) opacity = 1;
         else if (inFront.has(p)) opacity = c.light ? 0.16 : 0.12;
+        else if (want.alone) opacity = p.shell ? 0.3 : 0.14;
         else if (want.xray) opacity = 0.22;
-        else if (p.extra && p.extra !== "tooth") opacity = 0.6;
-        p.mesh.visible = !want.hidden.has(p.id);
-        p.mesh.material = material(mark ? c[mark] : c[p.extra || "bone"], opacity, mark ? (c.light ? 0.25 : 0.45) : p === hovered ? 0.35 : 0);
+        else opacity = p.opacity || 1;
+        p.mesh.visible = !want.hidden.has(p.id) && (!p.faint || (want.frame && inPart(p)));
+        p.mesh.material = material(mark ? c[mark] : c[p.color], opacity, mark ? (c.light ? 0.25 : 0.45) : p === hovered ? 0.35 : 0);
       }
       draw();
     }
@@ -231,11 +235,11 @@ window.BoneView = (() => {
       if (pieces.size) repaint();
     }
 
-    // Finds what stands between the camera and the bones to keep in sight, and turns it see-through.
+    // Finds what stands between the camera and the pieces to keep in sight, and turns it see-through.
     function clearTheWay() {
       const hides = new Map(), block = new Set(), targets = new Set(want.see), others = [];
       for (const p of pieces.values()) if ((isLive(p) || want.marks[p.id]) && !want.hidden.has(p.id)) others.push(p.mesh);
-      if (!want.xray && want.see.length) {
+      if (!want.xray && !want.alone && want.see.length) {
         const step = Math.max(1, Math.floor(want.see.length / 2)), way = new THREE.Vector3();
         let facing = 0, covered = 0;
         want.see.forEach((id, n) => {
@@ -246,7 +250,7 @@ window.BoneView = (() => {
             caster.set(camera.position, way.normalize());
             caster.far = far * (1 - SMALL) - 0.0005;
             const hits = caster.intersectObjects(others, false).map(h => h.object.userData.piece);
-            if (hits.some(p => targets.has(p.id))) continue;   // the bone's own far side
+            if (hits.some(p => targets.has(p.id))) continue;   // its own far side
             facing++;
             const hiding = hits.filter(p => !want.marks[p.id]);
             if (hiding.length) covered++;
@@ -262,39 +266,39 @@ window.BoneView = (() => {
 
     // ---------- pointing ----------
 
-    // The bone under a point on the screen. Small bones are hard to hit, so it also looks a few pixels around.
+    // The piece under a point on the screen. Small ones are hard to hit, so it also looks a few pixels around.
     function at(x, y) {
       const box = renderer.domElement.getBoundingClientRect(), spot = new THREE.Vector2();
-      const targets = [...pieces.values()].filter(p => isLive(p) && !inFront.has(p)).map(p => p.mesh);
+      const targets = [...pieces.values()].filter(p => isLive(p) && !inFront.has(p)).map(p => p.target);
       for (const [dx, dy] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6], [8, 8], [-8, 8], [8, -8], [-8, -8]]) {
         spot.set((x + dx - box.left) / box.width * 2 - 1, 1 - (y + dy - box.top) / box.height * 2);
         caster.setFromCamera(spot, camera);
         const hits = caster.intersectObjects(targets, false).map(h => h.object.userData.piece);
         if (!hits.length) continue;
-        // In X-ray the smallest bone wins, so the ones inside can be reached.
-        const bones = hits.filter(p => !p.extra);
-        return want.xray && bones.length ? bones.reduce((a, b) => b.size < a.size ? b : a) : hits[0];
+        // In X-ray the smallest one wins, so the ones inside can be reached.
+        const answers = hits.filter(p => !p.extra);
+        return want.xray && answers.length ? answers.reduce((a, b) => b.size < a.size ? b : a) : hits[0];
       }
       return null;
     }
 
     function setHover(piece) {
-      const bone = piece && !piece.extra ? piece : null;
-      if (bone && pointer) on.hover(bone.id, pointer.x, pointer.y);
-      if (bone === hovered) return;
-      hovered = bone;
-      if (!bone) on.hover(null);
-      host.classList.toggle("pointing", !!bone);
+      const answer = piece && !piece.extra ? piece : null;
+      if (answer && pointer) on.hover(answer.id, pointer.x, pointer.y);
+      if (answer === hovered) return;
+      hovered = answer;
+      if (!answer) on.hover(null);
+      host.classList.toggle("pointing", !!answer);
       repaint();
     }
 
     // ---------- the camera ----------
 
-    const FROM = { front: [0, 0.05, 1], back: [0, 0.05, -1], side: [1, 0.05, 0.12], corner: [0.75, 0.05, 1], top: [0, 1, 0.75] };
+    const FROM = { front: [0, 0.05, 1], back: [0, 0.05, -1], side: [1, 0.05, 0.12], inside: [-1, 0.05, 0.12], corner: [0.75, 0.05, 1], top: [0, 1, 0.75], chin: [0, -0.6, 1], sole: [0, -0.9, -1] };
 
     function pose() { return { target: controls.target.clone(), place: new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)) }; }
 
-    // Fits bones in the picture. `room` above 1 leaves space around them, and `smallest` keeps tiny bones from filling it.
+    // Fits pieces in the picture. `room` above 1 leaves space around them, and `smallest` keeps tiny ones from filling it.
     function frame(ids, { from = "front", room = 1.08, smallest = 0, peek = false } = {}) {
       if (!pieces.size) { queued = [ids, { from, room, smallest, peek }]; return; }
       const spots = ids.flatMap(id => pieces.has(id) ? pieces.get(id).corners : []);
@@ -303,7 +307,7 @@ window.BoneView = (() => {
       if (!peek) before = null;
       const target = new THREE.Box3().setFromPoints(spots).getCenter(new THREE.Vector3());
       const away = new THREE.Vector3(...FROM[from]);
-      // "side" and "corner" mean the outside, which is the other way for a bone on the right.
+      // "side" and "corner" mean the outside, and "inside" the inner side, so they turn around for a piece on the right.
       if (target.x < -0.002) away.x *= -1;
       away.normalize();
       const across = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = new THREE.Vector3().crossVectors(away, across);
@@ -333,7 +337,7 @@ window.BoneView = (() => {
       draw();
     }
 
-    // Swings around the skeleton instead of cutting through it.
+    // Swings around the model instead of cutting through it.
     function fly(now) {
       const { from, to, turn, lasts } = flight;
       if (flight.began === null) flight.began = now;

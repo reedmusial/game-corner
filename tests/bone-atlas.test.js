@@ -8,7 +8,7 @@ const vm = require("node:vm");
 const zlib = require("node:zlib");
 const { openPage, ROOT } = require("./helpers/page.js");
 
-const VIEW = `window.BoneView = { open(host, on) {
+const VIEW = `window.AtlasView = { open(host, on) {
   const view = window.view = { on, painted: null, frames: [], calls: [] };
   if (!window.noSkeleton) setTimeout(() => on.ready(), 0);
   return {
@@ -17,7 +17,7 @@ const VIEW = `window.BoneView = { open(host, on) {
   };
 } };`;
 function open(t, { settings = {}, saved = {}, ...options } = {}) {
-  const page = openPage("games/bone-atlas/index.html", { t, scripts: { "games/bone-atlas/view.js": VIEW }, saved: { "wb.bones.settings": settings, ...saved }, ...options });
+  const page = openPage("games/bone-atlas/index.html", { t, scripts: { "js/atlas/view.js": VIEW }, saved: { "wb.bones.settings": settings, ...saved }, ...options });
   page.tick(1);
   return page;
 }
@@ -29,7 +29,7 @@ const live = page => page.window.view.painted.live;
 const marks = page => ({ ...page.window.view.painted.marks });
 const lit = (page, how) => Object.keys(marks(page)).filter(id => marks(page)[id] === how).sort();
 
-const read = file => fs.readFileSync(path.join(ROOT, "games/bone-atlas", file), "utf8");
+const read = file => fs.readFileSync(path.join(ROOT, file.includes("/") ? file : "games/bone-atlas/" + file), "utf8");
 const BONES = vm.runInNewContext(read("bones.js") + "; window.BONES", { window: {} });
 const KINDS = BONES.kinds, LIST = BONES.list.map(([id, kind, name]) => ({ id, kind, name }));
 const kindNamed = name => Object.keys(KINDS).find(k => KINDS[k].name === name);
@@ -83,10 +83,10 @@ test("the 3D model has a shape for every bone, tooth, disc and cartilage, and no
 });
 
 test("three.js loads as an ordinary script, so the page works without a web server", () => {
-  const code = read("three.js");
+  const code = read("js/atlas/three.js");
   assert.doesNotThrow(() => new vm.Script(code));
   assert.match(code, /window\.Three=\{/);
-  for (const file of ["view.js", "app.js", "bones.js"]) assert.doesNotMatch(read(file), /\bfetch\(|^\s*(import|export)\b/m, file);
+  for (const file of ["js/atlas/view.js", "js/atlas/app.js", "setup.js", "bones.js"]) assert.doesNotMatch(read(file), /\bfetch\(|^\s*(import|export)\b/m, file);
   assert.doesNotMatch(read("index.html"), /type="module"/);
 });
 
@@ -95,7 +95,7 @@ test("the people whose work this uses are credited, on the page and in the folde
   assert.deepEqual(links, ["https://samplesize1.com/tools/bone-atlas/", "https://github.com/Z-Anatomy/The-blend", "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html", "https://creativecommons.org/licenses/by-sa/4.0/"]);
   assert.match(read("CREDITS.md"), /CC BY-SA 4\.0/);
   assert.match(read("LICENSE-bone-atlas.txt"), /SampleSize_1/);
-  assert.match(read("LICENSE-three.txt"), /three\.js authors/);
+  assert.match(read("js/atlas/LICENSE-three.txt"), /three\.js authors/);
   assert.match(read("model.js").slice(0, 600), /Database Center for Life Science/);
 });
 
@@ -126,7 +126,7 @@ test("clicking one of many says exactly which one it is", t => {
 
 test("with all 206 bones each one has its own name", t => {
   const page = open(t);
-  page.click('[data-key="bones"][data-value="all"]');
+  page.click('[data-key="names"][data-value="all"]');
   press(page, "rib5_r");
   assert.equal(title(page), "Right 5th rib");
   assert.deepEqual(lit(page, "at"), ["rib5_r"]);
@@ -223,7 +223,7 @@ test("one side can be shown on its own, and with all 206 bones only that side is
   page.click('[data-side="left"]');
   assert.equal(live(page).size, 120);
   assert.match(text(page.$('[data-set="all"] .count')), /^0\/60/);
-  page.click('[data-key="bones"][data-value="all"]');
+  page.click('[data-key="names"][data-value="all"]');
   assert.match(text(page.$('[data-set="all"] .count')), /^0\/120/);
   assert.equal(page.window.view.painted.side, "left");
 });
@@ -311,7 +311,7 @@ test("Find it: a miss shows both bones and waits, then comes back a few question
 });
 
 test("Find it with all 206 bones: the side matters", t => {
-  const page = open(t, { settings: { mode: "learn", set: "carpals", bones: "all" } });
+  const page = open(t, { settings: { mode: "learn", set: "carpals", names: "all" } });
   page.click("[data-start]");
   const want = LIST.find(b => b.name === title(page)), other = want.id.replace(/_[lr]$/, want.id.endsWith("_l") ? "_r" : "_l");
   press(page, other);
@@ -322,7 +322,7 @@ test("Find it with all 206 bones: the side matters", t => {
 });
 
 test("all 206: a question about the other hand moves the camera to it", t => {
-  const page = open(t, { settings: { mode: "learn", set: "carpals", bones: "all" } });
+  const page = open(t, { settings: { mode: "learn", set: "carpals", names: "all" } });
   page.click("[data-start]");
   for (let i = 0; i < 8; i++) {
     const want = LIST.find(b => b.name === title(page)), shown = page.window.view.frames.at(-1).ids;
@@ -367,7 +367,7 @@ test("a bone is known once it's right twice in a row, and Learn ends when they a
 
 for (const bones of ["kinds", "all"]) {
   test(`Name it: every question has four different names and one right answer (${bones})`, t => {
-    const page = open(t, { settings: { mode: "test", ask: "name", bones } });
+    const page = open(t, { settings: { mode: "test", ask: "name", names: bones } });
     page.click("[data-start]");
     const total = bones === "kinds" ? 60 : 206;
     for (let i = 0; i < total; i++) {
@@ -397,7 +397,7 @@ test("Name it: number keys choose, and a wrong pick shows both", t => {
 // Opens a typed question about one bone, answers it, and says how it went.
 function typed(t, id, answer, bones = "kinds") {
   const { kind } = LIST.find(b => b.id === id), key = bones === "kinds" ? kind : id;
-  const page = open(t, { settings: { mode: "learn", ask: "name", answer: "type", set: "misses", bones }, saved: { "wb.bones.misses": [key] } });
+  const page = open(t, { settings: { mode: "learn", ask: "name", answer: "type", set: "misses", names: bones }, saved: { "wb.bones.misses": [key] } });
   page.click("[data-start]");
   page.type("#actions input", answer);
   page.fire("#actions form", "submit");
@@ -513,10 +513,18 @@ test("a shorter test asks only that many", t => {
 
 // ---------- saved settings ----------
 
+test("the choice of 60 names or all 206 is kept from before the setting was renamed", t => {
+  const page = open(t, { settings: { bones: "all", at: "rib5_r" } });
+  assert.equal(title(page), "Right 5th rib");
+  page.click('[data-key="names"][data-value="kinds"]');
+  assert.equal(page.saved("wb.bones.settings").names, "kinds");
+  assert.equal(page.saved("wb.bones.settings").bones, undefined);
+});
+
 test("damaged or missing saved data starts fresh", t => {
   for (const savedRaw of [{ "wb.bones.settings": "{oops" }, { "wb.bones.settings": '"text"', "wb.bones.memory": "[1]", "wb.bones.bests": "null", "wb.bones.misses": '{"a":1}' },
-    { "wb.bones.settings": '{"mode":"constructor","set":"toString","ask":7,"bones":null,"side":"up","at":"__proto__","count":3}' }, { "wb.bones.settings": '{"set":"misses"}' }]) {
-    const page = openPage("games/bone-atlas/index.html", { t, scripts: { "games/bone-atlas/view.js": VIEW }, savedRaw });
+    { "wb.bones.settings": '{"mode":"constructor","set":"toString","ask":7,"names":null,"side":"up","at":"__proto__","count":3}' }, { "wb.bones.settings": '{"set":"misses"}' }]) {
+    const page = openPage("games/bone-atlas/index.html", { t, scripts: { "js/atlas/view.js": VIEW }, savedRaw });
     page.tick(1);
     assert.equal(title(page), "Femur");
     assert.deepEqual(page.errors, []);

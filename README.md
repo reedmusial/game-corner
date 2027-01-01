@@ -63,6 +63,20 @@ Learn every bone in the body on a 3D skeleton you can turn, zoom and click. Stud
 
 Learn and Test can ask you to find a bone or to name it, and you can pick from four names or type your own. Start with the 60 names, where bones of the same kind share one, then try all 206 bones. X-ray and Peel help you reach the bones hidden inside others. A bone counts as known once you get it right twice in a row.
 
+### Heart Atlas
+
+Learn the parts of the heart, and the arteries and veins that carry blood around the body, on a 3D model you can turn, zoom and click. Study the heart alone, another part of the body, or all of it. It's based on [Heart Atlas](https://samplesize1.com/tools/heart-atlas/) by SampleSize_1.
+
+| Mode | How it works |
+| --- | --- |
+| Explore | Click any part to see its name, what it does and where its blood comes from and goes, or search for one. |
+| Learn | Go through the parts one by one. The ones you miss come back a few questions later. |
+| Test | One try at each part, against the clock. The model shows how you did at the end. |
+
+Start with the 81 main parts, then try all 250. Arteries leaves out the veins, and Valves opens up the heart to show what's inside. Red vessels carry blood that's rich in oxygen, and blue ones carry blood that's low in it. A part counts as known once you get it right twice in a row.
+
+Heart Atlas is for learning, not medical advice.
+
 ## Games I love
 
 Games made by other people.
@@ -128,8 +142,12 @@ Add an entry to the list in `js/games.js`, and set its `section` to choose where
 | The daily and practice clues | `games/clue-corner/clues.js` |
 | How Clue Corner plays | `games/clue-corner/app.js` |
 | The bones, their names and facts | `games/bone-atlas/bones.js` |
-| How the skeleton looks and moves | `games/bone-atlas/view.js` |
-| How Bone Atlas plays | `games/bone-atlas/app.js` |
+| The wording and colors of Bone Atlas | `games/bone-atlas/setup.js` |
+| The parts of the heart, the vessels and their notes | `games/heart-atlas/vessels.js` |
+| The wording, layers and colors of Heart Atlas | `games/heart-atlas/setup.js` |
+| How both atlases play | `js/atlas/app.js` |
+| How their 3D models look and move | `js/atlas/view.js` |
+| How their pages look | `css/atlas.css` |
 | The weekday trick and its codes | `games/name-that-day/trick.js` |
 | How Name That Day plays | `games/name-that-day/app.js` |
 
@@ -137,9 +155,9 @@ Add an entry to the list in `js/games.js`, and set its `section` to choose where
 
 The codes and the years they started come from the [North American Numbering Plan Administrator](https://nanpa.com/), as of December 2026. There's no official map of the borders, so they were worked out by placing each town with a phone exchange on the map and giving every spot to its nearest town. Town locations and state outlines are from the US Census Bureau and the US Geological Survey.
 
-## The skeleton
+## The skeleton and the heart
 
-The 3D skeleton in Bone Atlas is from [Z-Anatomy](https://github.com/Z-Anatomy/The-blend), based on [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html) © The Database Center for Life Science, and is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The bone names and tips are from [Bone Atlas](https://github.com/SampleSize1/Anatomy-Atlas) by SampleSize_1, and it's drawn with [three.js](https://threejs.org/), both under the MIT license. The details are in `games/bone-atlas/CREDITS.md`.
+The 3D models in Bone Atlas and Heart Atlas are from [Z-Anatomy](https://github.com/Z-Anatomy/The-blend), based on [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html) © The Database Center for Life Science, and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The names and most of the notes are from [Bone Atlas and Heart Atlas](https://github.com/SampleSize1/Anatomy-Atlas) by SampleSize_1, and the models are drawn with [three.js](https://threejs.org/), both under the MIT license. The details are in `games/bone-atlas/CREDITS.md` and `games/heart-atlas/CREDITS.md`.
 
 ## Fonts
 

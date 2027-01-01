@@ -1,99 +1,120 @@
+/*
+  How Bone Atlas and Heart Atlas play: Explore, Learn and Test on a 3D model. view.js draws the model.
+  Each game's own setup.js says what's in it:
+
+    window.ATLAS = {
+      saved: "bones",              // progress is saved under this name
+      model: { file, holds },      // the script with the 3D model, and the variable it fills
+      start: { set, at },          // what a first visit opens on
+      words: { ... },              // the wording that differs between games
+      sets: [...],                 // what can be studied: regions, and the parts of each. A set can say how it's best
+                                   // seen: `from` a side, `apart` (one side of the body at a time), `near` and
+                                   // `smallest` (the least to show around one item and around all of it, in meters), and
+                                   // `fit` (the parts to fill the picture with, when the rest can run off its edges)
+      items: { kinds, all },       // what can be asked: the shorter list of names, and the full one
+      pieces: [...],               // everything in the model, including pieces that aren't answers
+      areas: { id: { name, parts } },       // where the camera can zoom to
+      layers: [{ name, title, from }],      // optional: ways to leave out what's in front. Hides layers below `from`
+      alone: true,                          // optional: Name it makes everything but the piece in question see-through
+      frame: { name, title },               // optional: the button for the faint pieces around the model
+      extras: { tooth: "..." },             // what to say when a piece that isn't an answer is clicked
+      typing: { optional, brackets },       // words that can be left out of a typed name, and names whose brackets can't
+      colors(light, judged)                 // a color for every piece's `color`
+    }
+
+  A piece is { id, kind, name, part, parts, side, color }, and may have `target` (the id of a fatter shape to click),
+  `layer`, `shell` (stays in sight, see-through, when others are left out), `opacity`, `extra` (what it is, if it isn't
+  an answer) or `faint` (only there to show where things are).
+
+  An item is { key, kind, name, part, ids }, and may have `aka` (its everyday name), `hint`, `also` (other proper names),
+  `about`, `means`, `notes` ([[label, text]]), `from`, `deep` (hidden inside others), `side`, `many` (its pieces have names
+  of their own), `loose` (words that can be typed with it) and `keys` (everything it covers, for finding past misses).
+*/
 (() => {
   const $ = id => document.getElementById(id);
   const MIN = 6e4, DAY = 864e5;
-  const { kinds: KINDS } = BONES;
+  const { words: WORDS, items: ITEMS, areas: AREAS, layers: LAYERS = [], frame: FRAME, typing: TYPING } = ATLAS;
+  const { one, model } = WORDS;
 
   const MODES = {
     explore: { name: "Explore" },
-    learn: { name: "Learn", intro: "Go through the bones one by one. The ones you miss come back a few questions later." },
-    test: { name: "Test", intro: "One try at each bone, against the clock. The skeleton shows how you did at the end." }
+    learn: { name: "Learn", intro: `Go through the ${one}s one by one. The ones you miss come back a few questions later.` },
+    test: { name: "Test", intro: `One try at each ${one}, against the clock. The ${model} shows how you did at the end.` }
   };
   const ASKS = { find: "Find it", name: "Name it" };
   const SIDES = { both: "Both", left: "Left", right: "Right" };
-  const EXTRAS = {
-    tooth: "That’s a tooth. Teeth aren’t counted as bones.",
-    disc: "That’s a disc, a cushion between two vertebrae. It isn’t a bone.",
-    cartilage: "That’s cartilage, which joins the ribs to the sternum. It isn’t a bone."
-  };
-  const HELP = `<span class="mouse">Drag to turn, scroll to zoom, right-drag to move.</span><span class="touch">Drag to turn, pinch to zoom.</span> The skeleton’s left is on your right.`;
+  const HELP = `<span class="mouse">Drag to turn, scroll to zoom, right-drag to move.</span><span class="touch">Drag to turn, pinch to zoom.</span> ${WORDS.left}`;
 
-  // ---------- the bones ----------
+  // ---------- what there is to learn ----------
 
-  const sideOf = id => ({ l: "left", r: "right" }[(id.match(/_([lr])$/) || [])[1]] || "");
-  const ALL = BONES.list.map(([id, kind, name]) => ({ id, kind, name, part: KINDS[kind].part, side: sideOf(id) }));
+  const ALL = ATLAS.pieces.filter(p => !p.extra && !p.faint);
   const byId = Object.fromEntries(ALL.map(b => [b.id, b]));
 
-  // What can be asked: the 60 names, or every bone on its own. `ids` are the bones that count as the answer.
-  const ITEMS = {
-    kinds: Object.entries(KINDS).map(([key, k]) => ({ ...k, key, kind: key, ids: ALL.filter(b => b.kind === key).map(b => b.id) })),
-    all: ALL.map(b => ({ ...KINDS[b.kind], key: b.id, kind: b.kind, name: b.name, also: [], ids: [b.id], side: b.side }))
-  };
-
-  // What to study: the whole body, each region, each part of a region, and the bones missed last time.
+  // What to study: the whole body, each region, each part of a region, and what was missed last time.
   const SETS = {}, PARTS = {};
-  for (const s of BONES.sets) {
-    SETS[s.id] = { ...s, parts: s.parts ? s.parts.map(p => p.id) : BONES.sets.flatMap(r => (r.parts || []).map(p => p.id)) };
+  for (const s of ATLAS.sets) {
+    SETS[s.id] = { ...s, parts: s.parts ? s.parts.map(p => p.id) : ATLAS.sets.flatMap(r => (r.parts || []).map(p => p.id)) };
     for (const p of s.parts || []) { SETS[p.id] = { ...p, parts: [p.id], inside: s.id }; PARTS[p.id] = { ...p, region: s }; }
   }
-  SETS.misses = { name: "Last misses", tip: "The bones you missed in your last test.", get parts() { return [...new Set(items("misses").map(i => i.part))]; } };
+  SETS.misses = { name: "Last misses", tip: `The ${one}s you missed in your last test.`, get parts() { return [...new Set(items("misses").map(i => i.part))]; } };
 
-  // Where the camera can zoom to.
-  const AREAS = {
-    head: { name: "Head", parts: SETS.head.parts },
-    ears: { name: "Ears", parts: ["ear"] },
-    spine: { name: "Spine", parts: ["spine"] },
-    ribs: { name: "Rib cage", parts: ["ribcage"] },
-    pelvis: { name: "Pelvis", parts: ["pelvis"] },
-    arms: { name: "Arms", parts: SETS.arm.parts },
-    hands: { name: "Hands", parts: SETS.hand.parts },
-    legs: { name: "Legs", parts: SETS.leg.parts },
-    feet: { name: "Feet", parts: SETS.foot.parts }
-  };
+  // How some parts are best shown: what the only one says, then what their region says.
+  function shownAs(parts) {
+    const regions = [...new Set(parts.map(p => PARTS[p].region))];
+    return { ...(regions.length === 1 ? regions[0] : {}), ...(parts.length === 1 ? PARTS[parts[0]] : {}) };
+  }
 
   // ---------- what's saved ----------
 
   const asObject = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  const START = { mode: "explore", set: "all", ask: "find", answer: "pick", bones: "kinds", side: "both", count: "all", hints: true, at: "femur_l" };
-  const settings = Object.assign({}, START, asObject(WB.get("bones.settings", {})));
-  let misses = [].concat(WB.get("bones.misses", [])).filter(key => byId[key] || KINDS[key]);
-  const memory = asObject(WB.get("bones.memory", {}));   // "find:femur" → { box, due, seen, right }
-  const bests = asObject(WB.get("bones.bests", {}));
+  const saved = (name, value) => WB.get(`${ATLAS.saved}.${name}`, value), save = (name, value) => WB.set(`${ATLAS.saved}.${name}`, value);
+  const START = { mode: "explore", ask: "find", answer: "pick", names: "kinds", side: "both", count: "all", hints: true, ...ATLAS.start };
+  const before = asObject(saved("settings", {}));
+  const settings = Object.assign({}, START, before.bones ? { names: before.bones } : {}, before);   // `names` used to be saved as `bones`
+  delete settings.bones;
+  const keys = new Set([...ITEMS.kinds, ...ITEMS.all].map(i => i.key));
+  let misses = [].concat(saved("misses", [])).filter(key => keys.has(key));
+  const memory = asObject(saved("memory", {}));   // "find:femur" → { box, due, seen, right }
+  const bests = asObject(saved("bests", {}));
 
   // Anything damaged or out of date goes back to where it started.
-  const allowed = { mode: MODES, set: SETS, ask: ASKS, answer: { pick: 1, type: 1 }, bones: ITEMS, side: SIDES, count: { 10: 1, 25: 1, all: 1 }, at: byId };
+  const allowed = { mode: MODES, set: SETS, ask: ASKS, answer: { pick: 1, type: 1 }, names: ITEMS, side: SIDES, count: { 10: 1, 25: 1, all: 1 }, at: byId };
   for (const key in allowed) if (!Object.hasOwn(allowed[key], settings[key])) settings[key] = START[key];
   settings.hints = settings.hints !== false;
-  if (settings.set === "misses" && !items().length) settings.set = "all";
+  if (settings.set === "misses" && !items().length) settings.set = START.set;
 
-  // A link such as index.html#patella opens on that bone.
-  const linked = ALL.find(b => `#${b.kind}` === location.hash || `#${b.id}` === location.hash);
+  // A link such as index.html#patella opens on that one.
+  const linked = ALL.find(b => [b.kind, itemOf(b.id, "all").key, b.id].includes(location.hash.slice(1)));
   if (linked) Object.assign(settings, { mode: "explore", at: linked.id, set: "all" });
 
   let round = null;               // the round being played, or null
   let query = "";                 // Explore's search
   let area = "";                  // the zoomed-in area, or "" for the whole set
-  let xray = false, peel = false;
-  let see = [];                   // the bones nothing should stand in front of
-  let clicked = false;            // whether Explore's bone was picked out on its own, or reached with the buttons
+  let xray = false, peel = false, layer = 0, framed = true;
+  let see = [];                   // the pieces nothing should stand in front of
+  let clicked = false;            // whether Explore's piece was picked out on its own, or reached with the buttons
   let ready = false, failed = "";
-  const hidden = new Set();       // bones peeled away
+  const hidden = new Set();       // pieces peeled away
 
-  const saveSettings = () => WB.set("bones.settings", settings);
+  const saveSettings = () => save("settings", settings);
   const shuffle = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
   const escape = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const capital = s => s[0].toUpperCase() + s.slice(1);
+  const lower = s => /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   const clock = ms => `${Math.floor(ms / MIN)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
   const say = text => { $("say").textContent = text; };
   const small = () => matchMedia("(max-width: 1100px)").matches;
 
-  // Everything in a set. With one side chosen, "All 206" leaves out the other side's bones.
+  // Everything in a set. With one side chosen, it leaves out what's only on the other side.
   function items(set = settings.set) {
-    const has = set === "misses"
-      ? i => misses.includes(i.key) || misses.includes(i.kind) || i.ids.some(id => misses.includes(id))
-      : i => SETS[set].parts.includes(i.part);
-    return ITEMS[settings.bones].filter(i => has(i) && (settings.side === "both" || !i.side || i.side === settings.side));
+    const has = set === "misses" ? i => i.keys.some(key => misses.includes(key)) : i => SETS[set].parts.includes(i.part);
+    return ITEMS[settings.names].filter(i => has(i) && (settings.side === "both" || !i.side || i.side === settings.side));
   }
-  const itemOf = id => ITEMS[settings.bones].find(i => i.ids.includes(id));
+  // The name a piece goes by. The shorter list doesn't have to cover every piece, so the rest use the full one.
+  function itemOf(id, list = settings.names) {
+    const has = i => i.ids.includes(id);
+    return ITEMS[list].find(has) || ITEMS.all.find(has);
+  }
   const onSide = id => settings.side === "both" || !byId[id].side || byId[id].side === settings.side;
 
   // ---------- memory: five boxes, each with a longer wait before the next check ----------
@@ -114,13 +135,13 @@
       m.due = now;
     }
     memory[settings.ask + ":" + key] = m;
-    WB.set("bones.memory", memory);
+    save("memory", memory);
   }
   const level = item => { const m = recall(item.key); return !m ? "new" : m.box >= KNOWN ? "known" : "learning"; };
 
-  // ---------- the skeleton ----------
+  // ---------- the model ----------
 
-  const view = BoneView.open($("view"), {
+  const view = AtlasView.open($("view"), {
     ready() {
       ready = true;
       $("loading").hidden = true;
@@ -141,20 +162,23 @@
 
   const partsInView = () => area ? AREAS[area].parts.filter(p => SETS[settings.set].parts.includes(p)) : SETS[settings.set].parts;
 
+  const covered = b => !!layer && b.layer < LAYERS[layer].from;   // left out by the chosen layer
+
   function paint() {
     const parts = partsInView(), marks = {};
     if (round) Object.assign(marks, round.marks);
-    else if (settings.mode === "explore") for (const id of itemOf(settings.at).ids) if (onSide(id)) marks[id] = "at";
+    else if (settings.mode === "explore") for (const id of itemOf(settings.at).ids) if (onSide(id) && !covered(byId[id])) marks[id] = "at";
     const missed = settings.set === "misses" ? new Set(items().flatMap(i => i.ids)) : null;
     view.paint({
-      live: new Set(ALL.filter(b => parts.includes(b.part) && onSide(b.id) && (!missed || missed.has(b.id))).map(b => b.id)),
-      parts: new Set(parts), side: settings.side, marks, see: see.filter(id => !hidden.has(id)), xray, hidden: new Set(hidden)
+      live: new Set(ALL.filter(b => parts.includes(b.part) && onSide(b.id) && !covered(b) && (!missed || missed.has(b.id))).map(b => b.id)),
+      parts: new Set(parts), side: settings.side, marks, see: see.filter(id => !hidden.has(id)), xray, frame: framed,
+      alone: !!ATLAS.alone && !!round && !!round.q && settings.ask === "name",
+      hidden: new Set([...hidden, ...ALL.filter(b => covered(b) && !b.shell && !marks[b.id]).map(b => b.id)])
     });
     drawTools();
   }
 
-  // Hands, feet and ears are far apart, so only one side is shown up close.
-  const FAR_APART = ["hand", "foot"];
+  // Some parts, such as the hands, are too far apart to show both sides up close.
   const oneSide = (ids, side) => {
     const wanted = side || (settings.side === "right" ? "right" : "left"), some = ids.filter(id => !byId[id].side || byId[id].side === wanted);
     return some.length ? some : ids;
@@ -162,26 +186,30 @@
 
   // Shows the whole of the chosen set or area.
   function frameArea(side) {
-    const parts = partsInView(), regions = [...new Set(parts.map(p => PARTS[p].region.id))], only = regions.length === 1 ? regions[0] : "";
-    const ears = parts.length === 1 && parts[0] === "ear";
-    let ids = ALL.filter(b => parts.includes(b.part) && onSide(b.id)).map(b => b.id);
-    if (settings.set === "misses") { const mine = items().flatMap(i => i.ids); ids = ids.filter(id => mine.includes(id)); }
-    if (FAR_APART.includes(only) || ears) ids = oneSide(ids, side);
+    const parts = partsInView(), { from = "front", apart, smallest = 0.06, fit } = shownAs(parts), shown = parts.length > 1 && fit || parts;
+    let ids = ALL.filter(b => shown.includes(b.part) && onSide(b.id)).map(b => b.id);
+    if (settings.set === "misses") ids = items().flatMap(i => i.ids).filter(id => parts.includes(byId[id].part) && onSide(id));
+    if (apart) ids = oneSide(ids, side);
     if (round) round.shownSide = byId[ids[0]].side;
-    view.frame(ids, { from: ears ? "side" : only === "foot" ? "top" : only === "head" || parts.join() === "spine" ? "corner" : "front", smallest: ears ? 0.014 : 0.06 });
+    view.frame(ids, { from, smallest, ...(shown === parts ? {} : { room: 1.45 }) });
   }
 
-  // Moves in on one bone, or on all the bones that share its name when they're close together.
-  function showBone(item, id, peek = false) {
-    const { from = "front", part } = item, ears = part === "ear";
+  // Puts back anything peeled away or left out by a layer, so it can be seen.
+  function uncover(item) {
+    item.ids.forEach(id => hidden.delete(id));
+    if (item.ids.some(id => covered(byId[id]))) layer = 0;
+  }
+
+  // Moves in on one item, with both sides of the body in the picture when they're close together.
+  function showItem(item, id, peek = false) {
+    const { from = "front", part } = item, { apart = from !== "front", near = 0.07 } = shownAs([part]);
     let ids = item.ids.filter(onSide);
-    if (id && item.ids.includes(id) && (ids.length > 2 || from !== "front")) ids = oneSide(ids, byId[id].side);
-    else if (from !== "front" || FAR_APART.includes(PARTS[part].region.id)) ids = oneSide(ids);
+    if (id && item.ids.includes(id) && (item.many || apart)) ids = oneSide(ids, byId[id].side);
+    else if (apart) ids = oneSide(ids);
     see = ids;
-    // Zoom back out if it isn't part of what's showing, and put it back if it was peeled away.
-    if (area && !AREAS[area].parts.includes(part)) area = "";
-    ids.forEach(i => hidden.delete(i));
-    view.frame(ids, { from, room: 1.5, smallest: ears ? 0.012 : item.deep || PARTS[part].region.id === "head" ? 0.1 : 0.07, peek });
+    if (area && !AREAS[area].parts.includes(part)) area = "";   // zoom back out if it isn't part of what's showing
+    uncover(item);
+    view.frame(ids, { from, room: 1.5, smallest: near, peek });
   }
 
   function drawTools() {
@@ -190,8 +218,10 @@
       .map(([id, a]) => `<button data-area="${id}" aria-pressed="${id === area}">${a.name}</button>`).join("");
     $("tools").innerHTML = `
       <div class="seg" role="group" aria-label="Side">${Object.entries(SIDES).map(([id, name]) => `<button data-side="${id}" aria-pressed="${settings.side === id}">${name}</button>`).join("")}</div>
-      <button data-tool="xray" aria-pressed="${xray}" title="See and click the bones inside">X-ray</button>
-      <button data-tool="peel" aria-pressed="${peel}" title="Click a bone to take it away">Peel</button>
+      ${LAYERS.length ? `<div class="seg" role="group" aria-label="Layers">${LAYERS.map((l, i) => `<button data-layer="${i}" aria-pressed="${layer === i}" title="${l.title}">${l.name}</button>`).join("")}</div>` : ""}
+      <button data-tool="xray" aria-pressed="${xray}" title="See and click the ${one}s inside">X-ray</button>
+      <button data-tool="peel" aria-pressed="${peel}" title="Click a ${one} to take it away">Peel</button>
+      ${FRAME ? `<button data-tool="frame" aria-pressed="${framed}" title="${FRAME.title}">${FRAME.name}</button>` : ""}
       ${hidden.size ? `<button data-tool="unhide">Put ${hidden.size} back</button>` : ""}
       <button data-tool="reset">Reset view</button>
       <div class="zooms"><button data-tool="in" aria-label="Zoom in">+</button><button data-tool="out" aria-label="Zoom out">−</button></div>`;
@@ -209,7 +239,7 @@
         <i style="--known:${100 * known / total}%;--started:${100 * started / total}%"></i></button>`;
     };
     $("tally").innerHTML = `Known by <b>${settings.ask === "find" ? "finding" : "naming"}</b><br>Right twice in a row counts`;
-    $("sets").innerHTML = BONES.sets.map(s => row(s.id) + (s.id === open ? (s.parts || []).map(p => row(p.id, " part")).join("") : "")).join("")
+    $("sets").innerHTML = ATLAS.sets.map(s => row(s.id) + (s.id === open ? (s.parts || []).map(p => row(p.id, " part")).join("") : "")).join("")
       + (misses.length ? row("misses") : "");
     $("tip").textContent = settings.mode === "test" ? "" : SETS[set].tip;
   }
@@ -224,12 +254,12 @@
   function drawSetup() {
     const { mode } = settings, parts = [];
     $("modes").innerHTML = option("mode", Object.fromEntries(Object.entries(MODES).map(([id, m]) => [id, m.name])), "Mode");
-    if (mode === "explore") parts.push(group("Find a bone", `<input type="search" id="search" aria-label="Find a bone" placeholder="Femur, kneecap or T7" autocomplete="off" value="${escape(query)}"><p class="hint" id="nohit" role="status"></p>`));
+    if (mode === "explore") parts.push(group(`Find a ${one}`, `<input type="search" id="search" aria-label="Find a ${one}" placeholder="${WORDS.examples}" autocomplete="off" value="${escape(query)}"><p class="hint" id="nohit" role="status"></p>`));
     else parts.push(option("ask", ASKS, "Question"));
     if (mode !== "explore" && settings.ask === "name") parts.push(option("answer", { pick: "Picking", type: "Typing" }, "Answer by"));
-    parts.push(option("bones", { kinds: "60 names", all: "All 206" }, "Bones"));
+    parts.push(option("names", WORDS.lists, WORDS.names));
     if (mode === "test" && items().length > 10) parts.push(option("count", { 10: "10", ...(items().length > 25 ? { 25: "25" } : {}), all: "All" }, "Questions"));
-    if (mode !== "explore") parts.push(`<div class="inline">${option("hints", { true: "On", false: "Off" }, "Everyday names")}</div>`);
+    if (mode !== "explore") parts.push(`<div class="inline">${option("hints", { true: "On", false: "Off" }, WORDS.hints)}</div>`);
     $("setup").innerHTML = parts.join("");
     $("restart").hidden = mode === "explore";
   }
@@ -241,25 +271,35 @@
     $("stats").innerHTML = Object.entries(cells).map(([name, value]) => `<div><dt class="label">${name}</dt><dd>${value}</dd></div>`).join("");
   }
 
-  // ---------- middle: the prompt above the skeleton, and the buttons ----------
+  // The longer notes, for the games that have them.
+  function drawNotes(item) {
+    const { name, notes = [] } = item || {};
+    $("notes").hidden = !notes.length;
+    $("notes").innerHTML = notes.length ? `<h2>${name}</h2><dl>${notes.map(([label, text]) => `<dt class="label">${label}</dt><dd>${text}</dd>`).join("")}</dl>` : "";
+    $("notes").scrollTop = 0;
+  }
 
-  function show({ label, title, sub = "", text = "", meta = "", note = HELP, actions }) {
+  // ---------- middle: the prompt above the model, and the buttons ----------
+
+  function show({ label, title, sub = "", text = "", meta = "", note = HELP, actions, notes }) {
     $("prompt").innerHTML = `
       <div class="said"><p class="label">${label}</p><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ""}${text ? `<p class="text">${text}</p>` : ""}</div>
       <div class="meta">${meta}</div>`;
     $("note").innerHTML = note;
     $("actions").innerHTML = actions;
+    drawNotes(notes);
   }
   const readout = (label, value) => `<div><p class="label">${label}</p><p class="num">${value}</p></div>`;
   const place = item => `${PARTS[item.part].region.name} · ${PARTS[item.part].name}`;
-  const facts = item => item.about + (item.means ? ` The name means “${item.means}.”` : "");
-  const which = (item, id) => item.ids.length > 2 && clicked ? `This one is the ${byId[id].name.replace(/^(Left|Right)/, s => s.toLowerCase())}. ` : "";
+  const under = item => item.aka ? capital(item.aka) : item.hint || "";   // the line under a name
+  const facts = item => [item.about, item.means && `The name means “${item.means}.”`].filter(Boolean).join(" ");
+  const which = (item, id) => item.many && clicked ? `This one is the ${lower(byId[id].name)}. ` : "";
 
   function drawExplore() {
     const item = itemOf(settings.at), list = items(), at = list.indexOf(item);
     show({
-      label: place(item), title: item.name, sub: item.aka ? capital(item.aka) : "", text: which(item, settings.at) + facts(item),
-      meta: at < 0 ? "" : readout("Bone", `<b>${at + 1}</b>/${list.length}`),
+      label: place(item), title: item.name, sub: under(item), text: which(item, settings.at) + facts(item), notes: item,
+      meta: at < 0 ? "" : readout(capital(one), `<b>${at + 1}</b>/${list.length}`),
       actions: `<button class="btn quiet" data-step="-1">Previous</button><button class="btn" data-step="1">Next</button>`
     });
   }
@@ -267,11 +307,11 @@
   function step(by) {
     const list = items(), at = list.indexOf(itemOf(settings.at));
     const next = list[at < 0 ? (by > 0 ? 0 : list.length - 1) : (at + by + list.length) % list.length];
-    showBone(next);
+    showItem(next);
     settings.at = see[0];
     clicked = false;
     saveSettings(); drawExplore(); paint();
-    say(`${next.name}. ${next.about}`);
+    say(`${next.name}. ${next.about || under(next)}`);
     const button = $("actions").querySelector(`[data-step="${by}"]`);
     if (button) button.focus({ preventScroll: true });
   }
@@ -279,26 +319,27 @@
   function lookUp(id) {
     const item = itemOf(id);
     round.look = id;
-    $("prompt").querySelector(".text").innerHTML = `<b>${item.name}</b>${item.aka ? ` (${item.aka})` : ""}. ${facts(item)}`;
-    say(`${item.name}. ${item.about}`);
+    $("prompt").querySelector(".text").innerHTML = `<b>${item.name}</b>${item.aka ? ` (${item.aka})` : ""}. ${item.hint ? item.hint + ". " : ""}${facts(item)}`;
+    drawNotes(item);
+    say(`${item.name}. ${item.about || under(item)}`);
   }
 
   function picked({ id, extra }, ev) {
     if (peel || ev.shiftKey) { hidden.add(id); see = see.filter(i => i !== id); return paint(); }
-    if (extra) { $("note").textContent = EXTRAS[extra]; return say(EXTRAS[extra]); }
+    if (extra) { $("note").textContent = ATLAS.extras[extra]; return say(ATLAS.extras[extra]); }
     if (settings.mode === "explore") {
       settings.at = id;
       clicked = true;
       see = [id];
       saveSettings(); drawExplore(); paint();
-      return say(`${byId[id].name}. ${itemOf(id).about}`);
+      return say(`${byId[id].name}. ${itemOf(id).about || under(itemOf(id))}`);
     }
     if (!round) return;
     if (round.over) return lookUp(id);
     if (round.q && settings.ask === "find" && !round.answered) settle(round.q.ids.includes(id), id);
   }
 
-  const bestKey = () => [settings.set, settings.bones, settings.bones === "all" ? settings.side : "both", settings.ask, settings.ask === "name" ? settings.answer : "", testSize()].join("|");
+  const bestKey = () => [settings.set, settings.names, settings.names === "all" ? settings.side : "both", settings.ask, settings.ask === "name" ? settings.answer : "", testSize()].join("|");
   const testSize = () => settings.count !== "all" && items().length > +settings.count ? settings.count : "all";
   function bestScore() {
     const b = settings.mode === "test" && bests[bestKey()];
@@ -307,12 +348,12 @@
 
   function drawIntro() {
     const count = settings.mode === "test" && testSize() !== "all" ? +testSize() : items().length;
-    const several = settings.ask === "find" && settings.bones === "kinds" ? " When a name fits more than one bone, any of them counts." : "";
+    const several = settings.ask === "find" && items().some(i => i.ids.length > 1) ? ` When a name fits more than one ${one}, any of them counts.` : "";
     show({
-      label: `${SETS[settings.set].name} · ${count} bone${settings.bones === "kinds" ? " name" : ""}${count === 1 ? "" : "s"}`,
-      title: settings.ask === "find" ? `${MODES[settings.mode].name}: find each bone` : `${MODES[settings.mode].name}: name each bone`,
+      label: `${SETS[settings.set].name} · ${count} ${WORDS.counted[settings.names]}${count === 1 ? "" : "s"}`,
+      title: settings.ask === "find" ? `${MODES[settings.mode].name}: find each ${one}` : `${MODES[settings.mode].name}: name each ${one}`,
       text: MODES[settings.mode].intro + several, meta: bestScore(),
-      actions: `<button class="btn" data-start${ready ? "" : " disabled"}>${ready ? "Start" : failed ? "The skeleton didn’t load" : "Loading…"}</button>`
+      actions: `<button class="btn" data-start${ready ? "" : " disabled"}>${ready ? "Start" : failed ? `The ${model} didn’t load` : "Loading…"}</button>`
     });
   }
 
@@ -323,7 +364,7 @@
     round = null;
   }
 
-  // The buttons sit right under a question that needs them, and under the skeleton the rest of the time.
+  // The buttons sit right under a question that needs them, and under the model the rest of the time.
   function arrange() {
     const choosing = settings.mode !== "explore" && settings.ask === "name";
     $("prompt").after(...(choosing ? [$("actions"), $("stage")] : [$("stage"), $("actions")]));
@@ -405,7 +446,7 @@
       + (round.done && round.done < round.of ? `<button class="btn quiet" data-finish>Finish</button>` : "");
   }
 
-  // Learn: misses first, then anything due, then what's still being learned, then new bones.
+  // Learn: misses first, then anything due, then what's still being learned, then new ones.
   function nextToLearn() {
     const now = Date.now(), set = items(), m = i => recall(i.key);
     const again = round.retry.findIndex(r => r.after <= round.done);
@@ -437,13 +478,13 @@
     const skip = `<button type="button" class="btn quiet" data-skip>Not sure</button>`;
     let actions = skip, note = HELP;
     if (settings.ask === "find") {
-      // Hands, feet and ears are shown one side at a time, so show the side being asked about.
+      // Parts such as the hands are shown one side at a time, so show the side being asked about.
       if (item.side && round.shownSide && item.side !== round.shownSide) frameArea(item.side);
       else view.back();
-      item.ids.forEach(id => hidden.delete(id));
-      if (item.deep) note = `This one is hidden inside others. Turn on <b>X-ray</b>, or use <b>Peel</b> to take bones away.`;
+      uncover(item);
+      if (item.deep) note = WORDS.deep;
     } else {
-      showBone(item);
+      showItem(item);
       see.forEach(id => { round.marks[id] = "at"; });
       actions = settings.answer === "type"
         ? `<form class="type" data-type><input type="text" aria-label="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type its name"><button class="btn">Check</button>${skip}</form>`
@@ -451,22 +492,22 @@
     }
     const finding = settings.ask === "find";
     show({
-      label: finding ? "Find this bone" : place(item), title: finding ? item.name : "What is this bone called?",
-      sub: finding && settings.hints && item.aka ? capital(item.aka) : "", meta: progress(), note, actions
+      label: finding ? `Find this ${one}` : place(item), title: finding ? item.name : `What is this ${one} called?`,
+      sub: finding && settings.hints ? under(item) : "", meta: progress(), note, actions
     });
     paint();
     // The button just pressed is gone, so keep keyboard users at the question instead of the top of the page.
     const input = $("actions").querySelector("input");
     if (input) input.focus({ preventScroll: true });
     else if (document.activeElement === document.body) $("prompt").focus({ preventScroll: true });
-    say(finding ? `Find the ${item.name}` : `What is this bone called? ${place(item)}`);
+    say(finding ? `Find the ${item.name}` : `What is this ${one} called? ${place(item)}`);
   }
 
-  // Three wrong answers that are easy to mix up: the same part of the body, or the same kind of bone.
+  // Three wrong answers that are easy to mix up: the same part of the body, or the same kind.
   function choicesFor(item) {
     const region = i => PARTS[i.part].region;
     const closeness = o => (o.part === item.part ? 3 : 0) + (region(o) === region(item) ? 1.5 : 0) + (o.kind === item.kind ? 1 : 0) + Math.random() * 3;
-    const wrong = ITEMS[settings.bones].filter(o => o !== item).map(o => [closeness(o), o]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(p => p[1]);
+    const wrong = ITEMS[settings.names].filter(o => o !== item).map(o => [closeness(o), o]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(p => p[1]);
     return shuffle([item, ...wrong]);
   }
 
@@ -476,18 +517,19 @@
   const SAME = {
     __proto__: null, first: "1", second: "2", third: "3", fourth: "4", fifth: "5", sixth: "6", seventh: "7", eighth: "8", ninth: "9", tenth: "10", eleventh: "11", twelfth: "12",
     thumb: "1", big: "1", great: "1", index: "2", pointer: "2", ring: "4", little: "5", pinky: "5", pinkie: "5",
-    vertebrae: "vertebra", phalanges: "phalanx", phalange: "phalanx", ribs: "rib", bones: "bone", fingers: "finger", toes: "toe"
+    vertebrae: "vertebra", phalanges: "phalanx", phalange: "phalanx", ribs: "rib", bones: "bone", fingers: "finger", toes: "toe",
+    arteries: "artery", veins: "vein", valves: "valve", branches: "branch", muscles: "muscle", trunks: "trunk", sinuses: "sinus", leaflets: "leaflet"
   };
   const words = text => text.toLowerCase().replace(/middle (finger|toe)/g, "3 $1").replace(/(\d)(st|nd|rd|th)\b/g, "$1").split(/[^a-z0-9]+/).filter(Boolean).map(w => SAME[w] || w);
-  const EXTRA = new Set(["bone", "vertebra", "finger", "toe", "the", "a", "of"]);
+  const EXTRA = new Set(["the", "a", "of", ...TYPING.optional]);
 
-  // How well typed words fit a bone: "exact", "close" (a typo in a word) or "".
+  // How well typed words fit an item: "exact", "close" (a typo in a word) or "".
   function fits(typed, item) {
-    const optional = new Set([...EXTRA, ...words(item.name), ...words(KINDS[item.kind].name)]);
+    const optional = new Set([...EXTRA, ...words(item.name), ...words(item.loose || "")]);
     let best = "";
     for (const name of [item.name, ...(item.also || [])]) {
-      // "(C1)" and "(foot)" can be left out, but not which finger or toe it is.
-      const needed = words(settings.bones === "all" && /phalanx/.test(name) ? name : name.replace(/\(.*?\)/g, "")).filter(w => !EXTRA.has(w) && w !== "left" && w !== "right");
+      // "(C1)" and "(foot)" can be left out, but not which finger or toe it is. Left and right can be, when it's only the side of the body.
+      const needed = words(settings.names === "all" && TYPING.brackets && TYPING.brackets.test(name) ? name : name.replace(/\(.*?\)/g, "")).filter(w => !EXTRA.has(w) && !(item.side && (w === "left" || w === "right")));
       const near = (a, b) => a === b || nearly(a, b);
       if (!typed.length || !needed.every(w => typed.some(t => near(t, w))) || !typed.every(t => optional.has(t) || needed.some(w => near(t, w)))) continue;
       if (needed.every(w => typed.includes(w))) return "exact";
@@ -509,7 +551,7 @@
   function checkTyped(text) {
     const { q } = round, typed = words(text), fit = fits(typed, q);
     if (fit === "exact") return settle(true, null, text);
-    const other = ITEMS[settings.bones].find(i => i !== q && fits(typed, i) === "exact");
+    const other = ITEMS[settings.names].find(i => i !== q && fits(typed, i) === "exact");
     if (other) return settle(false, other.key, text);
     if (fit) return settle(true, null, text, true);
     if (q.aka && words(q.aka).join() === typed.join()) {
@@ -539,7 +581,7 @@
 
     if (ok) round.marks = Object.fromEntries((finding ? [given] : see).map(id => [id, "good"]));
     else {
-      if (finding) showBone(q, null, true);   // the camera goes back for the next question
+      if (finding) showItem(q, null, true);   // the camera goes back for the next question
       round.marks = Object.fromEntries(see.map(id => [id, "good"]));
       if (finding && given) round.marks[given] = "bad";
     }
@@ -553,14 +595,14 @@
     const kept = actions.innerHTML;
 
     // The prompt turns into the answer.
-    const instead = !ok && given && (finding ? `You picked the ${byId[given].name.replace(/^./, c => c.toLowerCase())}. ` : "");
+    const instead = !ok && given && (finding ? `You picked the ${lower(byId[given].name)}. ` : "");
     show({
-      label: ok ? "Right" : "Not quite", title: q.name, sub: q.aka ? capital(q.aka) : "", meta: progress(),
+      label: ok ? "Right" : "Not quite", title: q.name, sub: under(q), meta: progress(), notes: ok ? null : q,
       text: typo ? `It’s spelled <b>${q.name}</b>.` : ok ? "" : (instead || "") + facts(q), actions: kept
     });
     if (text) actions.querySelector("input").value = text;
     drawStats(); drawSets(); paint();
-    say(`${ok ? "Right" : "Not quite"}. ${finding && !ok ? instead || "" : ""}${q.name}. ${ok ? "" : q.about}`);
+    say(`${ok ? "Right" : "Not quite"}. ${finding && !ok ? instead || "" : ""}${q.name}. ${ok ? "" : q.about || under(q)}`);
 
     if (round.quick) round.next = setTimeout(ask, 750);
     else {
@@ -589,18 +631,18 @@
     clearInterval(round.ticker); clearTimeout(round.next);
     const ms = elapsed(), result = { score: round.right, of: early ? round.done : round.of, ms }, old = bests[bestKey()];
     const record = !early && result.score > 0 && (!old || result.score > old.score || (result.score === old.score && ms < old.ms));
-    if (record) { bests[bestKey()] = result; WB.set("bones.bests", bests); }
+    if (record) { bests[bestKey()] = result; save("bests", bests); }
 
     Object.assign(round, { over: true, q: null, ms, pausedAt: null, marks: {} });
     const missed = [];
-    for (const item of ITEMS[settings.bones]) {
+    for (const item of ITEMS[settings.names]) {
       if (!(item.key in round.results)) continue;
       const ok = round.results[item.key];
       if (!ok) missed.push(item);
       item.ids.filter(onSide).forEach(id => { round.marks[id] = ok ? "good" : "bad"; });
     }
-    if (missed.length) { misses = missed.map(i => i.key); WB.set("bones.misses", misses); }
-    see = []; xray = false; area = "";
+    if (missed.length) { misses = missed.map(i => i.key); save("misses", misses); }
+    see = []; xray = false; layer = 0; area = "";
     drawSets(); drawStats();
 
     const listed = missed.length > 6 ? [...missed.slice(0, 5).map(i => i.name), `${missed.length - 5} more`] : missed.map(i => i.name);
@@ -608,7 +650,7 @@
     show({
       label: record && old ? "New best score" : early ? "Test ended early" : "Test finished", title: `${result.score}/${result.of}`,
       sub: early ? `${result.of} of ${round.of} answered` : `${Math.round(100 * result.score / result.of)}% in ${clock(ms)}`,
-      text: `${missed.length ? `You missed ${names}.` : "Nothing missed."} Click any bone to read about it.`, meta: bestScore(),
+      text: `${missed.length ? `You missed ${names}.` : "Nothing missed."} Click any ${one} to read about it.`, meta: bestScore(),
       actions: `${missed.length ? `<button class="btn quiet" data-practice>Learn the misses</button>` : ""}<button class="btn" data-start>Go again</button>`
     });
     frameArea();
@@ -659,7 +701,7 @@
     if (String(settings[key]) === value) return;
     const change = () => {
       settings[key] = key === "hints" ? value === "true" : value;
-      if (key === "bones" && settings.set === "misses" && !items().length) settings.set = "all";
+      if (key === "names" && settings.set === "misses" && !items().length) settings.set = START.set;
       saveSettings();
       if (key === "hints") drawSetup();   // takes effect from the next question, so the round carries on
       else { query = ""; reset(key === "mode" || key === "ask"); }
@@ -669,13 +711,15 @@
     if (key === "hints") change(); else leaveRound(change);
   });
 
-  // Each word typed has to start one of the bone's words, so "rib 5", "kneecap" and "T7" all work.
+  // Each word typed has to start one of the item's words, so "rib 5", "kneecap" and "T7" all work. Words from its hint
+  // count for less than words from its names.
   function search(text) {
     const typed = words(text);
     if (!typed.length) return null;
     const scored = ALL.map(b => {
-      const k = KINDS[b.kind], names = words([b.name, k.name, k.aka, ...(k.also || [])].join(" "));
-      if (!typed.every(t => names.some(n => n.startsWith(t) && (n === t || isNaN(t))))) return null;
+      const its = [itemOf(b.id, "all"), itemOf(b.id, "kinds")], names = words([b.name, ...its.flatMap(i => [i.name, i.aka, ...(i.also || [])])].join(" "));
+      const hints = words(its.map(i => i.hint || "").join(" "));
+      if (!typed.every(t => [...names, ...hints].some(n => n.startsWith(t) && (n === t || isNaN(t))))) return null;
       return [typed.filter(t => names.includes(t)).length * 2 + (names[0].startsWith(typed[0]) ? 1 : 0) + (SETS[settings.set].parts.includes(b.part) ? 1 : 0) + (onSide(b.id) ? 1 : 0), b];
     }).filter(Boolean).sort((a, b) => b[0] - a[0]);
     return scored.length ? scored[0][1] : null;
@@ -684,15 +728,15 @@
     if (ev.target.id !== "search") return;
     query = ev.target.value;
     const hit = search(query);
-    $("nohit").textContent = query.trim() && !hit ? "No bone matches that. Try a name like femur or kneecap, or a vertebra like T7." : "";
+    $("nohit").textContent = query.trim() && !hit ? WORDS.nothing : "";
     if (!hit) return;
     if (!onSide(hit.id)) settings.side = "both";
     if (settings.set === "misses" || !SETS[settings.set].parts.includes(hit.part)) { settings.set = "all"; drawSets(); }
     const item = itemOf(hit.id);
     settings.at = hit.id;
     clicked = true;
-    showBone(item, item.ids.length > 2 ? hit.id : null);
-    if (item.ids.length > 2) see = [hit.id];
+    showItem(item, item.many ? hit.id : null);
+    if (item.many) see = [hit.id];
     saveSettings(); drawExplore(); paint();
   });
 
@@ -709,27 +753,34 @@
     const b = ev.target.closest("button");
     if (!b) return;
     const { side, tool } = b.dataset;
+    if (b.dataset.layer) {
+      layer = +b.dataset.layer;
+      $("note").textContent = LAYERS[layer].title;
+      paint();
+      return $("tools").querySelector(`[data-layer="${layer}"]`).focus({ preventScroll: true });
+    }
     if (side) {
       if (side === settings.side) return;
       const change = () => {
         settings.side = side;
         saveSettings();
-        // With all 206 bones, the side decides what gets asked. With the 60 names it only changes what's drawn.
-        if (settings.bones === "all" || !round) reset();
-        else { if (settings.ask === "name" && round.q) { showBone(round.q); if (!round.answered) round.marks = Object.fromEntries(see.map(id => [id, "at"])); } else frameArea(); paint(); }
+        // With the full list, the side decides what gets asked. With the shorter one it only changes what's drawn.
+        if (settings.names === "all" || !round) reset();
+        else { if (settings.ask === "name" && round.q) { showItem(round.q); if (!round.answered) round.marks = Object.fromEntries(see.map(id => [id, "at"])); } else frameArea(); paint(); }
         $("tools").querySelector(`[data-side="${side}"]`).focus({ preventScroll: true });
       };
-      return settings.bones === "all" ? leaveRound(change) : change();
+      return settings.names === "all" ? leaveRound(change) : change();
     }
     if (tool === "xray") xray = !xray;
     if (tool === "peel") peel = !peel;
+    if (tool === "frame") framed = !framed;
     if (tool === "unhide") hidden.clear();
     if (tool === "in" || tool === "out") return view.zoom(tool === "in" ? 1.35 : 1 / 1.35);
     if (tool === "reset") {
-      area = ""; xray = false; peel = false; hidden.clear();
+      area = ""; xray = false; peel = false; layer = 0; framed = true; hidden.clear();
       frameArea(round && round.q && round.q.side);
     }
-    if (tool === "peel") $("note").innerHTML = peel ? "Click a bone to take it away. Turn off <b>Peel</b> when you’re done." : HELP;
+    if (tool === "peel") $("note").innerHTML = peel ? `Click a ${one} to take it away. Turn off <b>Peel</b> when you’re done.` : HELP;
     paint();
     const again = $("tools").querySelector(`[data-tool="${tool}"]`);
     if (again) again.focus({ preventScroll: true });

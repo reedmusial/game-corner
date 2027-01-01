@@ -84,7 +84,7 @@ test("shows today's date", t => {
 
 test("the real sections hold the right games", t => {
   assert.deepEqual(sectionsShown(openPage("index.html", { t })), [
-    ["Learning games", "", ["Periodic Table", "Area Codes", "Clue Corner", "Bone Atlas"]],
+    ["Learning games", "", ["Periodic Table", "Area Codes", "Clue Corner", "Bone Atlas", "Heart Atlas"]],
     ["Games I love", "Made by other people.", ["Krillion", "Wordle", "The Mini", "Connections"]],
     ["Tips and tricks", "Handy things to know in everyday life.", ["Name That Day"]]
   ]);

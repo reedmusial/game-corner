@@ -1,5 +1,6 @@
-/* Three columns: parts of the body on the left, the question and skeleton in the middle, options on the right.
-   On a computer everything fits the window, and the skeleton takes whatever room is left. */
+/* Bone Atlas and Heart Atlas.
+   Three columns: parts of the body on the left, the question and 3D model in the middle, options on the right.
+   On a computer everything fits the window, and the model takes whatever room is left. */
 
 .page {
   display: grid;
@@ -101,10 +102,11 @@
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
 
-/* Where to look on the left of the skeleton, how to look on the right. */
+/* Where to look on the left of the model, how to look on the right. */
 .areas, .tools { position: absolute; top: 12px; display: flex; flex-direction: column; gap: 4px; }
 .areas { left: 12px; align-items: flex-start; }
 .tools { right: 12px; width: 142px; }
+.tools:has([data-layer]) { width: 184px; }
 .areas button, .tools > button, .zooms button {
   min-height: 32px;
   padding: 2px 12px;
@@ -176,6 +178,12 @@
 .foot .btn { min-height: 38px; padding: 4px 8px; }
 .credit { margin-top: 14px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 
+.notes { flex: 0 1000 auto; min-height: 140px; padding: 14px; overflow-y: auto; }
+.notes h2 { font-size: 19px; }
+.notes dl { margin: 8px 0 0; }
+.notes dt { margin-top: 10px; }
+.notes dd { margin: 2px 0 0; font-size: 15px; line-height: 1.35; text-wrap: pretty; }
+
 /* ---------- the "End this round?" question ---------- */
 
 .leave { width: min(400px, calc(100vw - 32px)); padding: 22px; border: 1px solid var(--accent); border-radius: min(var(--corners), 24px); background: var(--panel); color: var(--ink); }
@@ -184,7 +192,7 @@
 .leave-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 @media (min-width: 1101px) {
-  /* The settings panel opens over the right column, so the skeleton stays in full view. */
+  /* The settings panel opens over the right column, so the model stays in full view. */
   .with-panel body { padding-right: 0; }
   .set-panel { width: 322px; }
 }
@@ -207,7 +215,7 @@
   .page { display: flex; flex-direction: column; gap: 12px; height: auto; padding: 12px 14px 28px; }
   .right, .controls { display: contents; }
   #modes { order: 1; }
-  /* The sets are a strip that scrolls sideways, so the skeleton stays on the first screen. */
+  /* The sets are a strip that scrolls sideways, so the model stays on the first screen. */
   .left { order: 2; align-self: stretch; max-height: none; padding: 10px; overflow: visible; }
   .tally br { display: none; }
   .tally b::after { content: ". "; white-space: pre; }
@@ -218,6 +226,7 @@
   .middle { order: 3; }
   .prompt { min-height: 0; scroll-margin-top: 8px; }
   .stage { flex: none; height: min(62vh, 760px); }
+  .notes { order: 3; }
   .stats { order: 4; }
   .setup { order: 5; margin: 0; }
   .foot { order: 6; margin: 0; }
@@ -228,7 +237,7 @@
   .prompt { gap: 8px 14px; padding: 12px 14px; }
   .prompt h2 { font-size: 25px; }
   .meta { gap: 14px; align-self: start; flex-direction: column; align-items: flex-end; text-align: right; }
-  /* No room beside the skeleton, so its buttons become strips above and below it. */
+  /* No room beside the model, so its buttons become strips above and below it. */
   .stage { display: flex; flex-direction: column; height: auto; }
   .areas, .tools, .note { position: static; }
   .view { position: relative; inset: auto; order: 2; height: 52vh; min-height: 300px; }
