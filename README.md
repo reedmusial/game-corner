@@ -104,6 +104,30 @@ Learn to find the weekday of any date from 1800 to 2199 in your head. Every mont
 | Sprint | Answer as many as you can in 60 seconds. |
 | Any date | Pick a date, such as a birthday, and see how to work it out. |
 
+### Morse Code
+
+Learn the dots and dashes for every letter and number, then whole words. Each letter comes with a phrase that has the same rhythm, such as "a WAY" for A, a dot and a dash.
+
+| Mode | How it works |
+| --- | --- |
+| Learn | Seven short lessons, with a few letters in each. Read each one, then tap it yourself. |
+| Practice | Read the code, listen to it, watch a blinking light, or tap it on a telegraph key. Letters you don't know yet come up more often. |
+| Sprint | Answer as many as you can in 60 seconds. |
+| Translate | Type a message to see and hear it in Morse code, or type dots and dashes to read them. You can also tap your own message. |
+
+On a computer, the space bar works as the key.
+
+### Mental Math
+
+Learn 15 shortcuts for adding, subtracting, multiplying, dividing and percentages in your head, from tips and sales to big times tables.
+
+| Mode | How it works |
+| --- | --- |
+| Learn | Pick a trick, see it worked out, then get five right. |
+| Practice | Mixed problems, with hints that show one step at a time. |
+| Sprint | Answer as many as you can in 60 seconds. |
+| Any problem | Type a problem, such as 15% of 64, and see the quickest ways to do it in your head. |
+
 ## Make it yours
 
 Settings has four themes: Midnight, Cyber blue, Light pink and Dark pink. The site starts in Light pink. You can also change the colors, how round the corners are, the element colors and the sound.
@@ -152,6 +176,12 @@ Add an entry to the list in `js/games.js`, and set its `section` to choose where
 | How their pages look | `css/atlas.css` |
 | The weekday trick and its codes | `games/name-that-day/trick.js` |
 | How Name That Day plays | `games/name-that-day/app.js` |
+| The Morse alphabet, phrases, words and lessons | `games/morse-code/morse.js` |
+| How Morse Code plays | `games/morse-code/app.js` |
+| The math tricks and how each one works | `games/mental-math/tricks.js` |
+| How Mental Math plays | `games/mental-math/app.js` |
+| Sounds shared by those two games | `js/tips.js` |
+| Buttons and cards shared by those two games | `css/tips.css` |
 
 ## Area code data
 

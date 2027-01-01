@@ -156,5 +156,25 @@ window.GAMES = [
     color: "#6b2548",
     cover: "images/name-that-day.svg",
     icon: "images/name-that-day-icon.svg"
+  },
+  {
+    id: "morse-code",
+    section: "tips",
+    title: "Morse Code",
+    blurb: "Read it, hear it and tap it.",
+    page: "games/morse-code/index.html",
+    color: "#f2b632",
+    cover: "images/morse-code.svg",
+    icon: "images/morse-code-icon.svg"
+  },
+  {
+    id: "mental-math",
+    section: "tips",
+    title: "Mental Math",
+    blurb: "15 shortcuts for quick math.",
+    page: "games/mental-math/index.html",
+    color: "#2b50c8",
+    cover: "images/mental-math.svg",
+    icon: "images/mental-math-icon.svg"
   }
 ];

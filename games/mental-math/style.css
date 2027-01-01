@@ -1,0 +1,96 @@
+/* The problems are the decoration here, so they're big and everything else stays quiet. Shared parts are in css/tips.css. */
+
+/* ---------- the list of tricks ---------- */
+
+.topic { margin-top: 30px; }
+.topic h2 { font-size: 24px; }
+.topic h2:focus { outline: 0; }
+.tricks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.tricks button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 116px;
+  padding: 18px 18px 15px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: var(--round);
+  background: var(--panel);
+  text-align: left;
+}
+.tricks button:hover { border-color: var(--accent); }
+.tricks b { font: 700 clamp(25px, 4vw, 33px)/1 var(--hand); font-variant-numeric: tabular-nums; }
+.tricks button > span:not(.offscreen) { color: var(--muted); font-weight: 600; line-height: 1.2; }
+.tricks i { position: absolute; top: 12px; right: 14px; color: var(--accent); font-style: normal; font-weight: 700; }
+
+/* ---------- one trick ---------- */
+
+.back { display: inline-flex; align-items: center; gap: 4px; margin-top: 16px; padding: 8px 8px 8px 0; border: 0; background: none; color: var(--muted); font-weight: 600; }
+.back:hover { color: var(--ink); }
+.back svg { width: 16px; }
+.back path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.back + .card { margin-top: 4px; }
+.example { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 12px 34px; align-items: center; margin-top: 22px; padding: 22px 24px; border-radius: var(--inner); background: var(--soft); }
+.example .working { margin: 0; }
+.card .sum { margin: 0; font: 700 clamp(40px, 7.4vw, 60px)/1 var(--hand); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.working { margin: 14px 0 0; padding: 0; list-style: none; font-size: 19px; line-height: 1.35; }
+.working li + li { margin-top: 7px; }
+.working b { font-family: var(--hand); font-size: 1.16em; font-weight: 700; color: var(--accent); }
+
+/* ---------- a question ---------- */
+
+.board { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 20px 34px; margin-top: 20px; }
+.asked { min-height: 290px; }
+#typed {
+  width: 100%;
+  max-width: 300px;
+  height: 72px;
+  margin-top: 18px;
+  padding: 8px 18px 2px;
+  border: 2px solid var(--line);
+  border-radius: var(--inner);
+  background: var(--bg);
+  font: 700 40px/1 var(--hand);
+  font-variant-numeric: tabular-nums;
+}
+#typed:focus { outline: 0; border-color: var(--accent); }
+#typed.good, #typed.bad { border-color: transparent; }
+#feedback { margin-top: 14px; }
+#feedback p { margin: 0; }
+#feedback .working { margin-top: 8px; font-size: 18px; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start; }
+.keys button { height: 64px; padding: 0; border: 0; border-radius: var(--inner); background: var(--soft); font: 700 27px/1 var(--hand); -webkit-user-select: none; user-select: none; }
+.keys button:hover:not(:disabled) { background: var(--softer); }
+.keys button:active:not(:disabled) { background: color-mix(in srgb, var(--accent) 34%, transparent); }
+.keys button:disabled { cursor: default; opacity: .5; }
+.keys .enter, .keys .enter:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); font: 600 18px/1 "Barlow Semi", "Avenir Next", "Segoe UI", sans-serif; }
+.keys svg { display: block; width: 26px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- any problem ---------- */
+
+#any { width: 100%; max-width: 440px; height: 62px; margin-top: 16px; padding: 6px 18px 2px; border-radius: var(--inner); background: var(--bg); font: 700 29px/1 var(--hand); }
+.row.try { margin-top: 12px; gap: 8px; }
+.page .try .btn { min-height: 40px; padding-inline: 14px; font-size: 16px; }
+#found .sum { margin-top: 30px; white-space: normal; font-size: clamp(32px, 6vw, 46px); }
+#found .sum b { color: var(--accent); }
+.way { margin-top: 22px; }
+.way + .way { padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+.way h3 { font-size: 23px; }
+.way p { margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .tricks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tricks button { min-height: 100px; padding: 15px 14px 12px; }
+  .example { grid-template-columns: 1fr; padding: 18px; }
+  /* The keys go under the problem, where a thumb can reach them, and the working goes under the keys. */
+  .board { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .asked { display: contents; }
+  #typed { max-width: none; margin-top: 0; height: 64px; }
+  .keys { order: 1; }
+  .keys button { height: 54px; }
+  #feedback { order: 2; margin-top: 0; }
+  #feedback:empty { display: none; }
+  .question .row { margin-top: 14px; }
+  .options .seg { display: grid; grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse Code · Game Corner</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/tips.css">
+<link rel="stylesheet" href="style.css">
+<script src="../../js/store.js"></script>
+<script src="../../js/settings.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="home" href="../../index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Game Corner</a>
+    <button class="btn quiet" data-open-settings aria-expanded="false">Settings</button>
+  </header>
+  <h1>Morse code</h1>
+  <p class="lead">Learn to read it, hear it and tap it out yourself.</p>
+  <div class="seg" id="modes" role="group" aria-label="Mode"></div>
+  <main id="stage"></main>
+</div>
+<script src="../../js/tips.js"></script>
+<script src="morse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
