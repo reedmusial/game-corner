@@ -226,6 +226,9 @@
   .middle { order: 3; }
   .prompt { min-height: 0; scroll-margin-top: 8px; }
   .stage { flex: none; height: min(62vh, 760px); }
+  /* The buttons hold on to the bottom of the screen for as long as the model is on it. */
+  .actions { position: sticky; z-index: 2; bottom: 8px; }
+  .actions .btn.quiet { background: var(--bg); }
   .notes { order: 3; }
   .stats { order: 4; }
   .setup { order: 5; margin: 0; }
@@ -237,17 +240,20 @@
   .prompt { gap: 8px 14px; padding: 12px 14px; }
   .prompt h2 { font-size: 25px; }
   .meta { gap: 14px; align-self: start; flex-direction: column; align-items: flex-end; text-align: right; }
+  /* The question, the model and the buttons fill one screen, and the model gives up room when the answer is long.
+     svh is the height with the browser's own bars showing, so they never cover the buttons. */
+  .middle { gap: 8px; min-height: calc(100vh - 16px); min-height: calc(100svh - 16px); }
   /* No room beside the model, so its buttons become strips above and below it. */
-  .stage { display: flex; flex-direction: column; height: auto; }
+  .stage { display: flex; flex: 1 0 auto; flex-direction: column; height: auto; }
   .areas, .tools, .note { position: static; }
-  .view { position: relative; inset: auto; order: 2; height: 52vh; min-height: 300px; }
+  .view { position: relative; inset: auto; order: 2; flex: 1 0 200px; }
   .loading { padding: 20px; }
   .areas { order: 1; flex-direction: row; padding: 8px; overflow-x: auto; }
   .areas button { flex: none; min-height: 38px; }
   .areas:empty { display: none; }
   .note { order: 3; padding: 6px 12px 0; }
-  .tools { order: 4; flex-flow: row wrap; width: auto; padding: 8px; }
-  .tools > * { flex: 1 1 auto; }
+  .tools, .tools:has([data-layer]) { order: 4; flex-direction: row; width: auto; padding: 8px; overflow-x: auto; }
+  .tools > * { flex: 1 0 auto; }
   .tools .seg button, .tools > button, .zooms button { min-height: 40px; }
   .actions { flex-wrap: wrap; }
   .choice { flex-basis: 40%; }

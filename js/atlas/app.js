@@ -496,6 +496,7 @@
       sub: finding && settings.hints ? under(item) : "", meta: progress(), note, actions
     });
     paint();
+    if (small()) $("prompt").scrollIntoView({ block: "nearest" });   // in case the page was scrolled since the last one
     // The button just pressed is gone, so keep keyboard users at the question instead of the top of the page.
     const input = $("actions").querySelector("input");
     if (input) input.focus({ preventScroll: true });
