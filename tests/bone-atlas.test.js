@@ -384,6 +384,24 @@ for (const bones of ["kinds", "all"]) {
   });
 }
 
+test("on a phone, each new question brings its name back into view", t => {
+  const phone = window => {
+    const real = window.matchMedia;
+    window.matchMedia = media => media.includes("max-width") ? { ...real(media), matches: true } : real(media);
+  };
+  const shown = page => page.scrolls.filter(s => s.target.id === "prompt").length;
+  const play = before => {
+    const page = open(t, { settings: { mode: "learn", set: "head" }, before });
+    page.click("[data-start]");
+    page.click("[data-skip]");
+    const started = shown(page);
+    page.click("[data-next]");
+    return shown(page) - started;
+  };
+  assert.equal(play(phone), 1);
+  assert.equal(play(), 0, "a computer shows it all at once, so nothing moves");
+});
+
 test("Name it: number keys choose, and a wrong pick shows both", t => {
   const page = open(t, { settings: { mode: "learn", ask: "name", set: "arm" } });
   page.click("[data-start]");
