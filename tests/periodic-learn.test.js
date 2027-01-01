@@ -231,3 +231,42 @@ test("Learn still works when saved progress is damaged or can't be saved", t => 
     assert.deepEqual(page.errors, []);
   }
 });
+
+// ---------- phones ----------
+
+function setHidden(page, hidden) {
+  Object.defineProperty(page.document, "hidden", { value: hidden, configurable: true });
+  page.fire(page.document, "visibilitychange");
+}
+
+test("a miss in a two-element set isn't asked twice running", t => {
+  const page = openLearn(t, { set: "row1", memory: remembered([1, 2]) });
+  start(page);
+  const asked = [];
+  for (const ok of [false, true, true, true]) {
+    asked.push(question(page).n);
+    answer(page, ok);
+    if (isCaughtUp(page)) break;
+  }
+  asked.forEach((n, i) => assert.notEqual(n, asked[i - 1], `asked ${asked.join(", ")}`));
+});
+
+test("the clock waits while there's nothing to ask, and Keep practicing starts it again", t => {
+  const page = openLearn(t, { set: "row1", memory: { ...remembered([1], { box: 2 }), ...remembered([2], { box: 2, due: START + DAY }) } });
+  const time = () => page.$("#time").textContent;
+  start(page);
+  page.tick(9000);
+  answer(page, true);
+  assert.ok(isCaughtUp(page));
+  const stopped = time();
+  page.tick(60000);
+  setHidden(page, true);
+  page.tick(60000);
+  setHidden(page, false);   // coming back to the tab isn't a reason to start counting
+  page.tick(60000);
+  assert.equal(time(), stopped);
+
+  page.click("[data-extra]");
+  page.tick(60000);
+  assert.equal(time(), stopped.replace("0:", "1:"));
+});

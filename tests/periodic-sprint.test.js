@@ -204,3 +204,23 @@ test("a browser that can't play sound can still play the game", t => {
     assert.deepEqual(page.errors, []);
   }
 });
+
+// ---------- phones ----------
+
+function setHidden(page, hidden) {
+  Object.defineProperty(page.document, "hidden", { value: hidden, configurable: true });
+  page.fire(page.document, "visibilitychange");
+}
+
+test("the clock waits while the page is out of sight", t => {
+  const page = openSprint(t);
+  page.tick(10000);
+  setHidden(page, true);
+  page.tick(120000);
+  setHidden(page, false);
+  assert.equal(time(page), "0:50");
+  page.tick(49000);
+  assert.ok(isQuestion(page));
+  page.tick(1000);
+  assert.ok(isOver(page));
+});

@@ -377,3 +377,56 @@ test("color hints, an option that's already on and browsing the sets leave the r
   assert.equal(count(page), "3/8");
   assert.equal(stat(page, "Streak"), "2");
 });
+
+// ---------- phones ----------
+
+const tap = (page, selector) => page.fire(selector, "click", { detail: 1 });
+
+test("a quick second tap doesn't answer the next question before it can be read", t => {
+  const page = startTest(t);
+  page.tick(1000);
+  tap(page, '[data-choice="4"]');
+  page.tick(1000);
+  tap(page, "[data-next]");
+  assert.equal(asked(page).n, 4);
+  tap(page, '[data-choice="4"]');
+  assert.equal(count(page), "2/8");
+  assert.equal(page.saved("wb.periodic.memory")["name:4"], undefined);
+  page.tick(1000);
+  tap(page, '[data-choice="4"]');
+  assert.equal(verdict(page), "Right");
+});
+
+test("after a right typed answer the same box is emptied and kept, so a phone's keyboard stays open", t => {
+  const page = startTest(t, { answer: "type" });
+  const box = page.$("#actions input");
+  answerTyping(page, "lithium");
+  page.tick(550);
+  assert.ok(page.$("#actions input") === box);
+  assert.ok(page.document.activeElement === box);
+  assert.equal(box.value, "");
+  answerTyping(page, "beryllium");
+  assert.equal(stat(page, "Streak"), "2");
+});
+
+test("a round on Last misses keeps no best result, because that set keeps changing", t => {
+  const page = startTest(t, { set: "misses" }, { saved: { "wb.periodic.misses": [26, 79] } });
+  finishRound(page);
+  assert.equal(count(page), "2/2");
+  assert.doesNotMatch(prompt(page), /Best/);
+  assert.equal(page.saved("wb.periodic.bests"), undefined);
+});
+
+test("the timer waits while the page is hidden", t => {
+  const page = startTest(t);
+  const setHidden = hidden => {
+    Object.defineProperty(page.document, "hidden", { configurable: true, value: hidden });
+    page.fire(page.document, "visibilitychange");
+  };
+  page.tick(5000);
+  setHidden(true);
+  page.tick(60000);
+  setHidden(false);
+  page.tick(3000);
+  assert.equal(stat(page, "Time"), "0:08");
+});

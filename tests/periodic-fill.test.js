@@ -159,3 +159,20 @@ test("leaving mid-round stops the clock and saves nothing", t => {
   typeOut(page, "Helium");
   assert.equal(found(page), "1");
 });
+
+// ---------- phones ----------
+
+test("finishing without naming any keeps the old misses", t => {
+  const page = openFill(t, { saved: { "wb.periodic.misses": [26, 27] } });
+  page.click("[data-giveup]");
+  assert.match(page.$("#prompt").textContent, /0\/8/);
+  assert.deepEqual(page.saved("wb.periodic.misses"), [26, 27]);
+  assert.ok(!page.$("[data-practice]"));
+});
+
+test("a score on the Last misses set isn't kept as a best, since the set keeps changing", t => {
+  const page = openFill(t, { set: "misses", saved: { "wb.periodic.misses": [3, 4] } });
+  for (const name of ["Lithium", "Beryllium"]) typeOut(page, name);
+  assert.match(page.$("#prompt").textContent, /2\/2/);
+  assert.equal(best(page), undefined);
+});

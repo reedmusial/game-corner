@@ -88,6 +88,9 @@
 
 .middle { grid-area: middle; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .prompt:focus { outline: none; }
+/* In a quiz the answers sit right under the question; in Explore the buttons go under the table. On small screens they always stay with the question. */
+.play { display: contents; }
+.page:not(.quiz) .actions { order: 1; }
 
 .prompt { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 18px; align-items: center; min-height: 116px; padding: 14px 20px 14px 16px; }
 .badge {
@@ -104,6 +107,7 @@
 .meta { display: flex; align-items: center; gap: 22px; }
 .num { margin-top: 3px; font: 400 19px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .num b { color: var(--accent); }
+.repeat { display: none; }
 
 .chart { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; padding: 16px; }
 .scroller { container-type: inline-size; width: min(100%, calc((100vh - 324px) * 1.98)); }
@@ -133,7 +137,12 @@
 .tile b { font: 800 clamp(14px, 1.8cqw, 25px)/1 var(--display); }
 .tile small { justify-self: start; margin-left: 3px; font: 400 11px/1 var(--mono); }
 .still .tile { cursor: default; }
-.board:not(.still) .tile:hover { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); z-index: 1; }
+/* Touch screens keep "hovering" over the last thing tapped, which looks like a hint on the next question. */
+@media (hover: hover) {
+  .board:not(.still) .tile:hover { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); z-index: 1; }
+  .legend button:hover { border-color: var(--accent); }
+  .choice:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 14px var(--glow); }
+}
 .tile:focus-visible { z-index: 2; }
 
 /* Not answered yet: an unlit tile. It lights up once you get it. */
@@ -178,7 +187,7 @@
   padding-left: clamp(6px, 2cqw, 28px);
 }
 .legend button, .legend span { display: flex; align-items: center; gap: 7px; min-height: clamp(21px, 2.7cqw, 32px); padding: 0 6px; border: 1px solid transparent; background: none; font-size: clamp(13px, 1.55cqw, 17px); line-height: 1; text-align: left; white-space: nowrap; }
-.legend button:hover, .legend [aria-pressed="true"] { border-color: var(--accent); }
+.legend [aria-pressed="true"] { border-color: var(--accent); }
 .legend i { flex: none; width: 12px; height: 12px; background: var(--c); border-radius: min(var(--corners), 50%); }
 
 .actions { display: flex; gap: 10px; min-height: 50px; }
@@ -192,7 +201,6 @@
   font-size: 16px; font-weight: 600; line-height: 1.1; text-align: left; overflow-wrap: anywhere;
 }
 .choice kbd { font: 400 11px/1 var(--mono); color: var(--muted); }
-.choice:hover:not(:disabled) { border-color: var(--accent); box-shadow: 0 0 14px var(--glow); }
 .choice:disabled { cursor: default; }
 .choice.good { background: var(--right); border-color: var(--right); color: #fff; }
 .choice.bad { background: var(--wrong); border-color: var(--wrong); color: #fff; }
@@ -252,7 +260,7 @@
 
 @media (max-width: 1100px) {
   .page { display: flex; flex-direction: column; height: auto; padding: 12px 14px 28px; }
-  .middle, .right, .controls { display: contents; }
+  .right, .controls, .setup { display: contents; }
   #modes { order: 1; }
   /* The sets are a strip that scrolls sideways, so Start stays on the first screen. */
   .left { order: 2; align-self: stretch; max-height: none; padding: 10px; overflow: visible; }
@@ -260,26 +268,39 @@
   .tally b::after { content: ". "; white-space: pre; }
   .sets { grid-auto-flow: column; grid-auto-columns: minmax(max-content, 118px); overflow-x: auto; padding-bottom: 6px; }
   .set { white-space: nowrap; }
-  .prompt { order: 3; }
-  .actions { order: 4; }
-  .chart { order: 5; flex: none; display: flex; flex-direction: column-reverse; align-items: stretch; padding: 14px; }
+  .group:has(#search) { order: 3; }   /* right above what it finds */
+  .middle { order: 4; gap: 14px; }
+  .stats { order: 6; }
+  .setup > * { order: 7; }
+  .foot { order: 8; margin: 0; }
+
+  .play { display: flex; flex-direction: column; gap: 10px; margin: -8px 0; padding: 8px 0; background: var(--bg); }
+  .repeat { display: block; }
+  .chart { flex: none; display: flex; flex-direction: column-reverse; align-items: stretch; padding: 14px; }
   .note { align-self: center; min-height: 0; padding: 0 0 10px; }
   .note:empty { display: none; }
-  .stats { order: 6; }
-  .setup { order: 7; margin: 0; }
-  .foot { order: 8; margin: 0; }
   .scroller { width: auto; overflow-x: auto; padding: 6px 4px 10px; }
   .board { min-width: 800px; }
   .tile b { font-size: 18px; }
   .seg button { min-height: 40px; }
+  /* Fewer rows, so each entry is tall enough to tap. */
+  .legend { grid-template-rows: repeat(4, 1fr); place-content: stretch start; gap: 0 2px; padding-left: 6px; }
+  .legend button, .legend span { min-height: 0; padding: 0 5px; }
+}
+/* The question and its buttons stay at the top while the table scrolls under them. */
+@media (max-width: 1100px) and (min-height: 440px) {
+  .play { position: sticky; top: 0; z-index: 3; }
 }
 @media (max-width: 600px) {
   .prompt { grid-template-columns: 64px minmax(0, 1fr); gap: 10px 14px; padding: 14px; }
   .prompt h2 { font-size: 25px; }
+  .said { display: grid; align-content: center; min-height: 76px; }   /* room for the answer, so the buttons and table stay put */
   .badge { font-size: 27px; }
   .badge.small { font-size: 18px; }
   .meta { grid-column: 1 / -1; }
+  .quiz .meta:not(:has(.repeat)) { min-height: 40px; }   /* room for Finish, so the table doesn't move when it appears */
   .meta > div { display: flex; align-items: baseline; gap: 8px; }
+  .meta > .repeat { display: flex; }
   .num { margin: 0; font-size: 16px; }
   .actions { flex-wrap: wrap; }
   .choice { flex-basis: 40%; }
@@ -287,4 +308,61 @@
   .type { flex-wrap: wrap; }
   .type input { flex: 1 0 100%; }
   .type .btn { flex: 1; }
+  /* Room for three lines about each element, so the table doesn't move as you tap around it. */
+  .middle:has([data-step]) .note { min-height: 80px; }
+}
+@media (max-width: 340px) {
+  .prompt h2 { font-size: 22px; }   /* the longest names just fit */
+}
+
+/* A phone on its side: the question and the buttons share one low row, and the table fits the width. */
+@media (min-width: 480px) and (max-width: 1100px) and (max-height: 500px) {
+  .page { flex-flow: row wrap; gap: 10px; }
+  .top, .middle, .stats, .setup > *, .left, .foot { flex: 1 1 100%; min-width: 0; }
+  #modes { flex: 2 1 0; }
+  .group:has(#search) { order: 1; flex: 1 1 0; align-self: center; }
+  .left { order: 5; }   /* under the table, which is what there's room for */
+  .top { display: flex; align-items: baseline; gap: 18px; }
+  .top h1 { margin: 0; font-size: 20px; }
+  #modes .label, .group:has(#search) .label { display: none; }
+  .play { position: sticky; top: 0; z-index: 3; flex-direction: row; gap: 8px; }
+  .play > * { flex: 1 1 0; min-width: 0; }
+  .prompt { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 10px; min-height: 86px; padding: 6px 10px; }
+  .prompt h2 { margin-top: 1px; font-size: 20px; }
+  .prompt .label { font-size: 11px; letter-spacing: .04em; }
+  .said { min-height: 0; }
+  .sub { margin: 0; font-size: 14px; line-height: 1.3; }
+  .clue { margin-top: 1px; font-size: 15px; line-height: 1.2; }
+  .badge { font-size: 18px; }
+  .badge.small { font-size: 14px; }
+  .meta { grid-column: auto; flex-direction: column; gap: 3px; }
+  .meta > div, .meta > .repeat { display: block; }
+  .num { margin: 0; font-size: 14px; }
+
+  .actions { flex-wrap: wrap; align-content: center; gap: 6px; min-height: 0; }
+  .actions > .btn { flex: 1 1 0; }
+  .actions:has(.choice) { display: grid; grid-template-columns: 1fr 1fr; }
+  .actions:has(.choice):has(.next) { grid-template-columns: 1fr 1fr 64px; }
+  .choice { min-height: 40px; padding: 4px 10px; font-size: 15px; }
+  .choice kbd { display: none; }
+  .choice ~ .next { grid-area: 1 / 3 / 3 / 4; padding: 0; }
+  .type { flex-wrap: wrap; gap: 6px; }
+  .type input { flex: 1 0 100%; }
+  .type .btn { flex: 1; }
+
+  .chart { padding: 10px; }
+  .note { padding-bottom: 4px; font-size: 15px; line-height: 1.3; }
+  .middle:has([data-step]) .note { min-height: 44px; }
+  .board { --gap: 3px; min-width: 680px; }
+  .tile b { font-size: 16px; }
+  .tile small { font-size: 8px; }
+}
+/* The smallest phones on their side: after a wrong answer only the two that matter stay, with Next under them. */
+@media (min-width: 480px) and (max-width: 640px) and (max-height: 500px) {
+  .play > .prompt { flex-grow: 1.35; }
+  .prompt h2 { font-size: 18px; }
+  .actions:has(.choice):has(.next) { grid-template-columns: 1fr 1fr; }
+  .actions:has(.next) .choice:not(.good, .bad) { display: none; }
+  .choice { padding-inline: 8px; }
+  .choice ~ .next { grid-area: 2 / 1 / 3 / 3; }
 }

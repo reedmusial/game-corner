@@ -25,7 +25,10 @@
   </section>
 
   <main class="middle">
-    <section class="prompt frame" id="prompt" aria-label="Question" tabindex="-1"></section>
+    <div class="play" id="play">
+      <section class="prompt frame" id="prompt" aria-label="Question" tabindex="-1"></section>
+      <div class="actions" id="actions"></div>
+    </div>
     <div class="chart frame" id="chart">
       <div class="scroller" id="scroller">
         <div class="board" id="board" role="group" aria-label="Periodic table. Use the arrow keys to move between elements.">
@@ -34,7 +37,6 @@
       </div>
       <p class="note" id="note"></p>
     </div>
-    <div class="actions" id="actions"></div>
   </main>
 
   <aside class="right" aria-label="Options">
