@@ -13,6 +13,21 @@
 </head>
 <body>
 
+<!-- Greets people on phones and tablets. It comes first so the page doesn't flash up behind it. -->
+<dialog id="hello" class="frame" aria-labelledby="hello-text">
+  <svg viewBox="320 14 168 138" aria-hidden="true">
+    <defs>
+      <radialGradient id="hello-ball" cx=".35" cy=".3" r=".8">
+        <stop offset="0" class="ball-light"/><stop offset=".55" class="ball-mid"/><stop offset="1" class="ball-dark"/>
+      </radialGradient>
+    </defs>
+    <path d="M404 146C318 88 330 20 372 20C390 20 401 31 404 42C407 31 418 20 436 20C478 20 490 88 404 146Z" fill="url(#hello-ball)"/>
+  </svg>
+  <h2 id="hello-text">hey mika, <br>enjoy</h2>
+  <button class="btn" type="button">go further</button>
+</dialog>
+<script src="js/hello.js"></script>
+
 <main id="view-home">
   <header class="top">
     <p id="greeting"></p>

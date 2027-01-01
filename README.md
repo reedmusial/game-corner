@@ -106,7 +106,7 @@ Learn to find the weekday of any date from 1800 to 2199 in your head. Every mont
 
 ## Make it yours
 
-Settings has four themes: Midnight, Cyber blue, Light pink and Dark pink. You can also change the colors, how round the corners are, the element colors and the sound.
+Settings has four themes: Midnight, Cyber blue, Light pink and Dark pink. The site starts in Light pink. You can also change the colors, how round the corners are, the element colors and the sound.
 
 ## Ideas
 
@@ -133,6 +133,8 @@ Add an entry to the list in `js/games.js`, and set its `section` to choose where
 | The words of the day | `js/words.js` |
 | The greeting, date and daily word on the home page | `js/today.js` |
 | Element facts and clues | `games/periodic-table/elements.js` |
+| The words in the pop-up on phones and tablets | `index.html` |
+| When that pop-up shows | `js/hello.js` |
 | The note pad | `js/ideas.js` |
 | How the periodic table plays | `games/periodic-table/app.js` |
 | The area codes, their cities and years | `games/area-codes/codes.js` |

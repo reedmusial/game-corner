@@ -26,7 +26,7 @@
       families: { alkali: "#ff7f8e", alkaline: "#ffb07f", transition: "#f792bd", post: "#f0cf6d", metalloid: "#66d3af", nonmetal: "#7fc9ef", halogen: "#8c9dfa", noble: "#d5bffa", lanthanide: "#e387dc", actinide: "#c9739f" }
     }
   };
-  const DEFAULT = "midnight";
+  const DEFAULT = "pink";
   const SAMPLES = { alkali: "Na", alkaline: "Ca", transition: "Fe", post: "Al", metalloid: "Si", nonmetal: "C", halogen: "Cl", noble: "Ne", lanthanide: "Nd", actinide: "U" };
 
   // custom: { themeId: { bg, accent, corners, families: {} } }, so each theme keeps its own changes

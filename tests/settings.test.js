@@ -45,13 +45,13 @@ function contrast(one, two) {
 test("picking a theme applies it, saves it and marks it as picked", async t => {
   const page = await openSettings(t);
   const before = { ...page.window.WB.look.current() };
-  assert.deepEqual(pressed(page, "data-pick"), ["midnight"]);
+  assert.deepEqual(pressed(page, "data-pick"), ["pink"], "the theme everyone starts with");
 
-  page.click('[data-pick="pink"]');
-  assert.equal(root(page).dataset.theme, "pink");
-  assert.equal(page.saved("wb.look").theme, "pink");
-  assert.deepEqual(pressed(page, "data-pick"), ["pink"]);
-  assert.equal(page.document.activeElement, page.$('[data-pick="pink"]'), "the keyboard keeps its place");
+  page.click('[data-pick="midnight"]');
+  assert.equal(root(page).dataset.theme, "midnight");
+  assert.equal(page.saved("wb.look").theme, "midnight");
+  assert.deepEqual(pressed(page, "data-pick"), ["midnight"]);
+  assert.equal(page.document.activeElement, page.$('[data-pick="midnight"]'), "the keyboard keeps its place");
   const after = page.window.WB.look.current();
   assert.notEqual(after.bg, before.bg);
   assert.equal(root(page).style.getPropertyValue("--bg"), after.bg);
@@ -68,8 +68,8 @@ test("the saved look is applied when a page opens, on the homepage too", t => {
 
 test("a saved theme that no longer exists falls back to a real one", async t => {
   const page = await openSettings(t, { saved: { "wb.look": { theme: "retired", sound: false } } });
-  assert.equal(root(page).dataset.theme, "midnight");
-  assert.deepEqual(pressed(page, "data-pick"), ["midnight"]);
+  assert.equal(root(page).dataset.theme, "pink");
+  assert.deepEqual(pressed(page, "data-pick"), ["pink"]);
   assert.equal(page.window.WB.look.soundOn(), false, "the other settings are kept");
   assert.deepEqual(page.errors, []);
 });
@@ -155,7 +155,7 @@ test("corners can be changed, all the way down to square", async t => {
     choose(page, "[data-corners]", String(corners));
     assert.equal(parseFloat(root(page).style.getPropertyValue("--corners")), corners);
     assert.equal(page.$("[data-corners]").value, String(corners));
-    assert.equal(page.saved("wb.look").custom.midnight.corners, corners);
+    assert.equal(page.saved("wb.look").custom.pink.corners, corners);
   }
 });
 
@@ -177,7 +177,7 @@ test("each element family's color can be changed on its own, with a sample that 
     assert.ok(contrast(style.getPropertyValue("--t"), color) > 7, `sample text on ${color}`);
   }
   assert.deepEqual({ ...page.window.WB.look.current().families }, { ...before, ...changes });
-  assert.deepEqual(page.saved("wb.look").custom.midnight.families, changes);
+  assert.deepEqual(page.saved("wb.look").custom.pink.families, changes);
 });
 
 // ---------- tiles, sound and telling the page ----------
