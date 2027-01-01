@@ -1,0 +1,46 @@
+/* Shared by Morse Code and Braille, on top of css/tips.css: lessons, answers and translating. */
+
+/* Lessons */
+.lessons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lessons button { flex: 1 1 auto; min-height: 44px; padding: 8px 14px 6px; border: 0; border-radius: var(--inner); background: var(--soft); font: 600 17px/1.1 var(--hand); }
+.lessons button:hover { background: var(--softer); }
+.lessons [aria-current] { background: color-mix(in srgb, var(--accent) 26%, var(--bg)); box-shadow: inset 0 0 0 2px var(--accent); }
+.lessons i { color: var(--accent); font-style: normal; }
+
+/* Questions and answers */
+.question h2 { margin-top: 18px; font-size: clamp(25px, 4.4vw, 32px); }
+.question .send { display: flex; align-items: center; gap: 16px; }
+.send b { font-size: clamp(56px, 11vw, 82px); line-height: .9; color: var(--accent); letter-spacing: .02em; }
+.send .now { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 7px; }
+.send .sent { opacity: .38; }
+
+.answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; margin-top: 20px; }
+.answers button { min-height: 58px; padding: 5px 2px 0; border: 0; border-radius: var(--inner); background: var(--soft); font: 700 27px/1 var(--hand); }
+.answers button:hover:not(:disabled) { background: var(--softer); }
+.answers button:disabled { cursor: default; }
+.answers.words { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.answers.words button { position: relative; min-height: 68px; }
+.answers kbd { position: absolute; top: 7px; left: 11px; font: 600 14px/1 "Barlow Semi", sans-serif; opacity: .6; }
+
+#feedback:not(:empty) { margin-top: 20px; }
+#feedback p { margin: 0; }
+#feedback .tells { margin-top: 10px; }
+#feedback .also { margin-top: 18px; }
+.card .tells { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.tells > b { font: 700 34px/1 var(--hand); }
+.phrase { color: var(--muted); font-size: 17px; line-height: 1.2; }
+
+/* Translating a message */
+#message { width: 100%; margin-top: 14px; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: var(--inner); background: var(--bg); color: inherit; font: 600 24px/1.25 var(--hand); resize: vertical; }
+.card .said { max-width: none; min-height: 40px; margin-top: 16px; font: 700 30px/1.3 var(--hand); overflow-wrap: anywhere; }
+.card .said.empty { font: 500 18px/40px "Barlow Semi", "Avenir Next", "Segoe UI", sans-serif; color: var(--muted); }
+#copied { align-self: center; color: var(--muted); }
+
+@media (pointer: coarse) { .desk { display: none; } }
+@media (max-width: 640px) {
+  .lessons button { padding-inline: 11px; font-size: 16px; }
+  .answers { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .answers button { min-height: 50px; font-size: 24px; }
+  .answers.words { grid-template-columns: 1fr 1fr; }
+  .phrase { font-size: 15px; }
+}

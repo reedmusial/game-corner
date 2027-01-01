@@ -168,6 +168,16 @@ window.GAMES = [
     icon: "images/morse-code-icon.svg"
   },
   {
+    id: "braille",
+    section: "tips",
+    title: "Braille",
+    blurb: "Read it, feel it and write it.",
+    page: "games/braille/index.html",
+    color: "#17a398",
+    cover: "images/braille.svg",
+    icon: "images/braille-icon.svg"
+  },
+  {
     id: "mental-math",
     section: "tips",
     title: "Mental Math",

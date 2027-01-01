@@ -1,4 +1,4 @@
-/* Small helpers shared by Morse Code and Mental Math: random picks, and sounds. */
+/* Small helpers shared by Morse Code, Braille and Mental Math: random picks, and sounds. */
 window.Tips = (() => {
   const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pick = list => list[between(0, list.length - 1)];

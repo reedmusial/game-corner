@@ -117,6 +117,19 @@ Learn the dots and dashes for every letter and number, then whole words. Each le
 
 On a computer, the space bar works as the key.
 
+### Braille
+
+Learn to read the dots on signs and elevator buttons, and write them yourself. Most letters are made from an earlier one: A plus dot 3 is K, and K plus dot 6 is U.
+
+| Mode | How it works |
+| --- | --- |
+| Learn | Eight short lessons: letters, numbers, whole words, and the shortcuts that fit a word into one cell. |
+| Practice | Read the dots, feel for them on a blank plate, or write them by pressing the six dots yourself. |
+| Sprint | Answer as many as you can in 60 seconds. |
+| Translate | Type a message to see it in braille, and copy it as braille characters. You can also write your own, dot by dot. |
+
+On a computer, hold F D S and J K L together to write a cell, like a braille typewriter. It teaches Unified English Braille, the kind used in the US. Translate spells every word out in full, while real signs and books often use shortcuts.
+
 ### Mental Math
 
 Learn 15 shortcuts for adding, subtracting, multiplying, dividing and percentages in your head, from tips and sales to big times tables.
@@ -178,10 +191,13 @@ Add an entry to the list in `js/games.js`, and set its `section` to choose where
 | How Name That Day plays | `games/name-that-day/app.js` |
 | The Morse alphabet, phrases, words and lessons | `games/morse-code/morse.js` |
 | How Morse Code plays | `games/morse-code/app.js` |
+| The braille alphabet, words, shortcuts and lessons | `games/braille/braille.js` |
+| How Braille plays | `games/braille/app.js` |
+| Lesson buttons and answers shared by Morse Code and Braille | `css/codes.css` |
 | The math tricks and how each one works | `games/mental-math/tricks.js` |
 | How Mental Math plays | `games/mental-math/app.js` |
-| Sounds shared by those two games | `js/tips.js` |
-| Buttons and cards shared by those two games | `css/tips.css` |
+| Sounds shared by Morse Code, Braille and Mental Math | `js/tips.js` |
+| Buttons and cards shared by those three games | `css/tips.css` |
 
 ## Area code data
 

@@ -1,4 +1,4 @@
-/* Shared by Morse Code and Mental Math. Colors and fonts come from css/base.css. */
+/* Shared by Morse Code, Braille and Mental Math. Colors and fonts come from css/base.css. */
 
 .page {
   --round: min(var(--corners) * 1.5, 22px);
